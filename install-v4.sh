@@ -1,6 +1,29 @@
 #!/usr/bin/env bash
 # Pinned Global v4 downloader; keeps v2 and default installers unchanged.
 set -Eeuo pipefail
+# Check the host before downloads, Python bootstrap or system changes.
+v4_require_supported_os() {
+  local ID='' VERSION_ID='' PRETTY_NAME='' major
+  if [[ "$(uname -s)" == Linux && -r /etc/os-release ]]; then
+    source /etc/os-release
+    major="${VERSION_ID%%.*}"
+    if [[ "$major" =~ ^[0-9]{1,3}$ ]]; then
+      case "$ID" in
+        debian) ((10#$major >= 13)) && return 0 ;;
+        ubuntu) ((10#$major >= 24)) && return 0 ;;
+      esac
+    fi
+  fi
+  printf 'Установка Global v4 остановлена: обнаружена ОС %s. Требуется Debian 13+ или Ubuntu 24+. Системные изменения не выполнялись.\n' "${PRETTY_NAME:-${ID:-не определена} ${VERSION_ID:-}}" >&2
+  return 1
+}
+v4_check_host=1
+for argument in "$@"; do
+  case "$argument" in --check|--dry-run|--help|-h) v4_check_host=0 ;; esac
+done
+if ((v4_check_host)); then v4_require_supported_os || exit 1; fi
+unset v4_check_host
+# End early OS check.
 VERSION=global-v4-2026.11.16.1
 SOURCE_COMMIT=1c4f04a22be36786f851b848dda2940f169c308b
 MANIFEST_SHA256=9939b9ef940d86826daf6ed6cc67d9b6e6dc21cb2001cedde656264303013823

@@ -92,7 +92,7 @@ ac6e9c857755ea93197b24eeb8478225948924197845430fcf2780649f18a4b8  tests/test_v3_
 269c93af61fd8f7740f57f5264c00034492df9ab70e75a027d45cff841d17cd8  traffic_collect.py
 7bfae24f87ad0f8ec27d961bd74afc96eabfdc35cf1c4c513fa540c192d81e3e  worker.py
 063a21152a17c389c6dc14554dbca3128b655d8c66fb62167c3bd9f2aef8b51a  ../../check-server.sh
-907cd29b22bebcb096d8e2b3c9a13764693a6e76f606126de8042ffb755cf870  ../../install-global.sh
+2fbfe7ba7355e53f3394d055ddd3d6de54b4f5ff9bbbad76cc597345e44e91bf  ../../install-global.sh
 7a4453926eb1ada169aa638bcfda315fb368e9569d699048e4432caab389f2ee  ../../install-v4.sh
 c17ecc37c9d2206278df6b4010d4be69824777ace60f7ea7d2ba98ab830c43f5  ../../installer/bridge.sh
 7099dd63c794df329ffe3a44dc286553b8c9ed602ba424fabe88be1dd148ab68  ../../installer/detection.py
