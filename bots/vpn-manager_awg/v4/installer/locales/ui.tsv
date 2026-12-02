@@ -1,0 +1,98 @@
+Установка VPN Global v4|VPN Global v4 installation|安装 VPN Global v4|تثبيت VPN Global v4|نصب VPN Global v4
+Продолжение установки VPN Global v4|Resuming VPN Global v4 installation|继续安装 VPN Global v4|متابعة تثبيت VPN Global v4|ادامه نصب VPN Global v4
+Проверяем операционную систему…|Checking the operating system…|正在检查操作系统…|جارٍ فحص نظام التشغيل…|در حال بررسی سیستم‌عامل…
+Операционная система поддерживается.|The operating system is supported.|此操作系统受支持。|نظام التشغيل مدعوم.|سیستم‌عامل پشتیبانی می‌شود.
+Проверяем пакет установщика…|Checking the installer package…|正在检查安装包…|جارٍ فحص حزمة التثبيت…|در حال بررسی بسته نصب…
+Целостность пакета подтверждена.|Package integrity verified.|安装包完整性验证通过。|تم التحقق من سلامة الحزمة.|یکپارچگی بسته تأیید شد.
+Подготовка ядра|Kernel preparation|准备内核|إعداد النواة|آماده‌سازی هسته
+Ядро и headers готовы. Продолжаем установку.|Kernel and headers are ready. Continuing installation.|内核及头文件已就绪，继续安装。|النواة وملفات headers جاهزة. نتابع التثبيت.|هسته و headers آماده‌اند. نصب ادامه می‌یابد.
+Требуется перезагрузка сервера|Server restart required|需要重启服务器|يلزم إعادة تشغيل الخادم|راه‌اندازی مجدد سرور لازم است
+Новое ядро подготовлено. Для перезагрузки выполните:|The new kernel is ready. To restart, run:|新内核已准备好。请运行以下命令重启：|النواة الجديدة جاهزة. لإعادة التشغيل نفّذ:|هسته جدید آماده است. برای راه‌اندازی مجدد اجرا کنید:
+После перезагрузки подключитесь по SSH и выполните:|After restarting, connect via SSH and run:|重启后，通过 SSH 连接并运行：|بعد إعادة التشغيل، اتصل عبر SSH ونفّذ:|پس از راه‌اندازی مجدد، با SSH متصل شوید و اجرا کنید:
+Прогресс сохранён. Установка продолжится после перезагрузки.|Progress saved. Installation will resume after restarting.|进度已保存。重启后可继续安装。|تم حفظ التقدم. سيُستأنف التثبيت بعد إعادة التشغيل.|پیشرفت ذخیره شد. نصب پس از راه‌اندازی مجدد ادامه می‌یابد.
+Установка AmneziaWG 3.1|Install AmneziaWG 3.1|安装 AmneziaWG 3.1|تثبيت AmneziaWG 3.1|نصب AmneziaWG 3.1
+Установить |Install |安装 |تثبيت |نصب\s
+Выбор дополнительного VPN|Choose an additional VPN|选择附加 VPN|اختيار VPN إضافي|انتخاب VPN اضافی
+Какой дополнительный протокол установить?|Which additional protocol should be installed?|要安装哪个附加协议？|أي بروتوكول إضافي تريد تثبيته؟|کدام پروتکل اضافی نصب شود؟
+0 — Ничего не устанавливать (без VLESS и Hysteria 2)|0 — Install neither VLESS nor Hysteria 2|0 — 不安装 VLESS 或 Hysteria 2|0 — عدم تثبيت VLESS أو Hysteria 2|0 — بدون نصب VLESS یا Hysteria 2
+Выберите 0/1/2|Choose 0/1/2|请选择 0/1/2|اختر 0/1/2|گزینه 0/1/2 را انتخاب کنید
+Выберите 1/2/3|Choose 1/2/3|请选择 1/2/3|اختر 1/2/3|گزینه 1/2/3 را انتخاب کنید
+Общие настройки VPN|General VPN settings|VPN 常规设置|إعدادات VPN العامة|تنظیمات عمومی VPN
+Публичный IPv4 сервера или auto|Server public IPv4 or auto|服务器公网 IPv4 或 auto|عنوان IPv4 العام للخادم أو auto|IPv4 عمومی سرور یا auto
+Домен VPN (A-запись настраивается вручную), или - без домена|VPN domain (set its A record manually), or - for no domain|VPN 域名（需手动设置 A 记录），无域名输入 -|نطاق VPN (اضبط سجل A يدوياً)، أو - بدون نطاق|دامنه VPN (رکورد A را دستی تنظیم کنید)، یا - بدون دامنه
+Имя первого VPN-пользователя|First VPN user name|首个 VPN 用户名|اسم أول مستخدم VPN|نام اولین کاربر VPN
+Настройка Telegram-бота|Telegram bot setup|设置 Telegram 机器人|إعداد بوت Telegram|تنظیم ربات Telegram
+Telegram ID администраторов через запятую|Administrator Telegram IDs, comma-separated|管理员 Telegram ID，以逗号分隔|معرّفات Telegram للمشرفين، مفصولة بفواصل|شناسه‌های Telegram مدیران، جداشده با کاما
+Токен Telegram-бота|Telegram bot token|Telegram 机器人令牌|رمز بوت Telegram|توکن ربات Telegram
+Скорость канала|Connection speed|连接速度|سرعة الاتصال|سرعت اتصال
+Скорость канала, Мбит/с, или auto (Speedtest)|Connection speed in Mbps, or auto (Speedtest)|连接速度，单位 Mbps，或 auto（Speedtest）|سرعة الاتصال بالميغابت/ث، أو auto (Speedtest)|سرعت اتصال بر حسب Mbps، یا auto (Speedtest)
+Настройка AmneziaWG 3.1|AmneziaWG 3.1 setup|设置 AmneziaWG 3.1|إعداد AmneziaWG 3.1|تنظیم AmneziaWG 3.1
+Настройка VLESS|VLESS setup|设置 VLESS|إعداد VLESS|تنظیم VLESS
+Настройка Hysteria 2|Hysteria 2 setup|设置 Hysteria 2|إعداد Hysteria 2|تنظیم Hysteria 2
+Внешний UDP-порт VPN|External VPN UDP port|VPN 外部 UDP 端口|منفذ UDP الخارجي لـ VPN|درگاه UDP خارجی VPN
+Внешний TCP-порт VPN|External VPN TCP port|VPN 外部 TCP 端口|منفذ TCP الخارجي لـ VPN|درگاه TCP خارجی VPN
+Режим VLESS: reality / direct / mask|VLESS mode: reality / direct / mask|VLESS 模式：reality / direct / mask|وضع VLESS: reality / direct / mask|حالت VLESS: reality / direct / mask
+Домен VLESS для HTTPS-маскировки|VLESS domain for HTTPS masquerading|VLESS 的 HTTPS 伪装域名|نطاق VLESS لتمويه HTTPS|دامنه VLESS برای پوشش HTTPS
+Домен нужен для TLS-сертификата во всех режимах Hysteria 2.|A domain is required for a TLS certificate in every Hysteria 2 mode.|Hysteria 2 的所有模式均需要域名来获取 TLS 证书。|يلزم نطاق لشهادة TLS في جميع أوضاع Hysteria 2.|در همه حالت‌های Hysteria 2 برای گواهی TLS به دامنه نیاز است.
+A-запись должна вести на IPv4 сервера; получение и продление сертификата используют TCP-порт 80.|The A record must point to the server IPv4; certificate issuance and renewal use TCP port 80.|A 记录必须指向服务器 IPv4；证书签发和续期使用 TCP 端口 80。|يجب أن يشير سجل A إلى IPv4 الخادم؛ إصدار الشهادة وتجديدها يستخدمان منفذ TCP 80.|رکورد A باید به IPv4 سرور اشاره کند؛ صدور و تمدید گواهی از درگاه TCP 80 استفاده می‌کنند.
+Домен Hysteria 2 (A-запись должна вести на сервер)|Hysteria 2 domain (its A record must point to the server)|Hysteria 2 域名（A 记录必须指向服务器）|نطاق Hysteria 2 (يجب أن يشير سجل A إلى الخادم)|دامنه Hysteria 2 (رکورد A باید به سرور اشاره کند)
+Режим Hysteria:|Hysteria mode:|Hysteria 模式：|وضع Hysteria:|حالت Hysteria:
+1 — none — обычный HTTP/3 с сайтом-маскировкой.|1 — none — standard HTTP/3 with a masquerade website.|1 — none — 标准 HTTP/3，带伪装网站。|1 — none — اتصال HTTP/3 عادي مع موقع للتمويه.|1 — none — اتصال HTTP/3 معمولی با سایت پوششی.
+2 — salamander — пакеты выглядят как случайные данные; нужен пароль обфускации.|2 — salamander — packets resemble random data; an obfuscation password is required.|2 — salamander — 数据包类似随机数据；需要混淆密码。|2 — salamander — تبدو الحزم كبيانات عشوائية؛ يلزم رمز للتمويه.|2 — salamander — بسته‌ها شبیه داده تصادفی هستند؛ رمز مبهم‌سازی لازم است.
+3 — gecko — экспериментальный: Salamander с фрагментацией и дополнением пакетов рукопожатия.|3 — gecko — experimental: Salamander with handshake packet fragmentation and padding.|3 — gecko — 实验性：Salamander 加握手包分片和填充。|3 — gecko — تجريبي: Salamander مع تجزئة حزم المصافحة وحشوها.|3 — gecko — آزمایشی: Salamander با قطعه‌بندی و پُرکردن بسته‌های دست‌دهی.
+Пароль обфускации (Enter — сгенерировать)|Obfuscation password (Enter to generate)|混淆密码（按 Enter 自动生成）|رمز التمويه (Enter للتوليد)|رمز مبهم‌سازی (Enter برای تولید)
+Gecko: минимальный размер|Gecko: minimum packet size|Gecko：最小包大小|Gecko: الحد الأدنى لحجم الحزمة|Gecko: حداقل اندازه بسته
+Gecko: максимальный размер|Gecko: maximum packet size|Gecko：最大包大小|Gecko: الحد الأقصى لحجم الحزمة|Gecko: حداکثر اندازه بسته
+Сайт-маскировка (домен или HTTPS-адрес): |Masquerade website (domain or HTTPS URL): |伪装网站（域名或 HTTPS 地址）：|موقع التمويه (نطاق أو رابط HTTPS): |سایت پوششی (دامنه یا نشانی HTTPS):\s
+Установка выбранных компонентов|Installing selected components|安装所选组件|تثبيت المكونات المحددة|نصب اجزای انتخاب‌شده
+Проверка установки|Installation verification|验证安装|التحقق من التثبيت|بررسی نصب
+Установка завершена|Installation complete|安装完成|اكتمل التثبيت|نصب کامل شد
+Global v4 установлен. Откройте бота и отправьте /start. Ссылки, QR и YAML выдаются через бота.|Global v4 is installed. Open your bot and send /start. Links, QR codes and YAML are provided by the bot. Test the connection on your device.|Global v4 已安装。打开机器人并发送 /start。通过机器人获取链接、二维码和 YAML。请在设备上测试连接。|تم تثبيت Global v4. افتح البوت وأرسل /start. يوفر البوت الروابط ورموز QR وملفات YAML. اختبر الاتصال على جهازك.|Global v4 نصب شد. ربات را باز کنید و /start بفرستید. لینک‌ها، کدهای QR و YAML در ربات ارائه می‌شوند. اتصال را روی دستگاه خود آزمایش کنید.
+Идёт обновление списка пакетов|Updating package lists|正在更新软件包列表|جارٍ تحديث قوائم الحزم|در حال به‌روزرسانی فهرست بسته‌ها
+Идёт установка системных пакетов|Installing system packages|正在安装系统软件包|جارٍ تثبيت حزم النظام|در حال نصب بسته‌های سیستم
+Идёт сохранение резервной копии|Saving a backup|正在保存备份|جارٍ حفظ نسخة احتياطية|در حال ذخیره نسخه پشتیبان
+Идёт установка AmneziaWG 3.1|Installing AmneziaWG 3.1|正在安装 AmneziaWG 3.1|جارٍ تثبيت AmneziaWG 3.1|در حال نصب AmneziaWG 3.1
+Идёт установка VLESS|Installing VLESS|正在安装 VLESS|جارٍ تثبيت VLESS|در حال نصب VLESS
+Идёт установка Hysteria 2|Installing Hysteria 2|正在安装 Hysteria 2|جارٍ تثبيت Hysteria 2|در حال نصب Hysteria 2
+Идёт установка бота и очереди задач|Installing the bot and task queue|正在安装机器人和任务队列|جارٍ تثبيت البوت وقائمة المهام|در حال نصب ربات و صف کارها
+Идёт проверка VPN, бота и служб|Checking VPN, bot and services|正在检查 VPN、机器人和服务|جارٍ فحص VPN والبوت والخدمات|در حال بررسی VPN، ربات و سرویس‌ها
+Идёт выполнение этапа|Running installation step|正在执行安装步骤|جارٍ تنفيذ خطوة التثبيت|در حال اجرای مرحله نصب
+Идёт определение публичного IPv4|Detecting public IPv4|正在检测公网 IPv4|جارٍ تحديد IPv4 العام|در حال شناسایی IPv4 عمومی
+Идёт проверка HTTPS сайта-маскировки|Checking masquerade website HTTPS|正在检查伪装网站的 HTTPS|جارٍ فحص HTTPS لموقع التمويه|در حال بررسی HTTPS سایت پوششی
+Идёт проверка портов и сетевых интерфейсов|Checking ports and network interfaces|正在检查端口和网络接口|جارٍ فحص المنافذ وواجهات الشبكة|در حال بررسی درگاه‌ها و رابط‌های شبکه
+Идёт проверка скорости канала|Checking connection speed|正在检测连接速度|جارٍ فحص سرعة الاتصال|در حال بررسی سرعت اتصال
+Идёт установка Speedtest|Installing Speedtest|正在安装 Speedtest|جارٍ تثبيت Speedtest|در حال نصب Speedtest
+Идёт установка headers текущего ядра|Installing current kernel headers|正在安装当前内核头文件|جارٍ تثبيت headers للنواة الحالية|در حال نصب headers هسته فعلی
+Идёт установка ядра и зависимостей|Installing the kernel and dependencies|正在安装内核及依赖|جارٍ تثبيت النواة والاعتماديات|در حال نصب هسته و وابستگی‌ها
+Пожалуйста, дождитесь завершения|Please wait until completion|请等待操作完成|يرجى الانتظار حتى الانتهاء|لطفاً تا پایان عملیات منتظر بمانید
+Global v4 · установка|Global v4 · installation|Global v4 · 安装|Global v4 · التثبيت|Global v4 · نصب
+Журнал: |Log: |日志：|السجل: |گزارش:\s
+Подробности: |Details: |详情：|التفاصيل: |جزئیات:\s
+Продолжение: |Resume: |继续安装：|للمتابعة: |ادامه:\s
+ОШИБКА: |ERROR: |错误：|خطأ: |خطا:\s
+Код завершения: |Exit code: |退出代码：|رمز الخروج: |کد خروج:\s
+Установка остановлена. Принятые ответы сохранены.|Installation stopped. Accepted answers have been saved.|安装已停止。已保存填写的答案。|توقف التثبيت. تم حفظ الإجابات المقبولة.|نصب متوقف شد. پاسخ‌های پذیرفته‌شده ذخیره شدند.
+ОШИБКА: ввод недоступен. Используйте --silent --config или интерактивный терминал.|ERROR: input is unavailable. Use --silent --config or an interactive terminal.|错误：无法读取输入。请使用 --silent --config 或交互式终端。|خطأ: الإدخال غير متاح. استخدم --silent --config أو طرفية تفاعلية.|خطا: ورودی در دسترس نیست. از --silent --config یا ترمینال تعاملی استفاده کنید.
+Ответ не должен быть пустым|The answer cannot be empty|答案不能为空|لا يمكن ترك الإجابة فارغة|پاسخ نمی‌تواند خالی باشد
+Нужно явно выбрать: |Please choose explicitly: |请明确选择：|يرجى الاختيار صراحةً: |لطفاً صریحاً انتخاب کنید:\s
+Введите реальный токен BotFather|Enter a real BotFather token|请输入真实的 BotFather 令牌|أدخل رمزاً حقيقياً من BotFather|توکن واقعی BotFather را وارد کنید
+Порт должен быть целым числом от 1 до 65535|Port must be an integer from 1 to 65535|端口必须为 1 到 65535 的整数|يجب أن يكون المنفذ عدداً صحيحاً من 1 إلى 65535|درگاه باید عدد صحیحی از 1 تا 65535 باشد
+Размер Gecko: целое число от 1 до 2048|Gecko size: an integer from 1 to 2048|Gecko 大小：1 到 2048 的整数|حجم Gecko: عدد صحيح من 1 إلى 2048|اندازه Gecko: عدد صحیح از 1 تا 2048
+Максимальный размер Gecko должен быть не меньше минимального|Gecko maximum size must not be smaller than the minimum|Gecko 最大值不得小于最小值|يجب ألا يقل حجم Gecko الأقصى عن الأدنى|حداکثر اندازه Gecko نباید کمتر از حداقل باشد
+Нужно выбрать хотя бы один VPN|Select at least one VPN|请至少选择一个 VPN|اختر VPN واحداً على الأقل|حداقل یک VPN انتخاب کنید
+: допустимо |: allowed values: |：允许的值：|: القيم المسموحة: |: مقادیر مجاز:\s
+Нужен Debian 13 или Ubuntu 24+|Debian 13+ or Ubuntu 24+ is required|需要 Debian 13+ 或 Ubuntu 24+|يلزم Debian 13+ أو Ubuntu 24+|Debian 13+ یا Ubuntu 24+ لازم است
+Просьба вручную установить A-запись |Please set the A record manually: |请手动设置 A 记录：|يرجى ضبط سجل A يدوياً: |لطفاً رکورد A را دستی تنظیم کنید:\s
+Можно получить сертификат Let’s Encrypt и включить локальную HTTPS-страницу в Hysteria.|You can obtain a Let’s Encrypt certificate and enable a local HTTPS page in Hysteria.|可以获取 Let’s Encrypt 证书并在 Hysteria 中启用本地 HTTPS 页面。|يمكن إصدار شهادة Let’s Encrypt وتفعيل صفحة HTTPS محلية في Hysteria.|می‌توانید گواهی Let’s Encrypt بگیرید و صفحه HTTPS محلی را در Hysteria فعال کنید.
+Настроить сертификат и HTTPS-страницу для |Set up a certificate and HTTPS page for |为以下域名设置证书和 HTTPS 页面：|إعداد شهادة وصفحة HTTPS لـ |تنظیم گواهی و صفحه HTTPS برای\s
+Идёт загрузка Global v4|Downloading Global v4|正在下载 Global v4|جارٍ تنزيل Global v4|در حال دریافت Global v4
+Идёт проверка загруженного пакета|Checking the downloaded package|正在验证下载的安装包|جارٍ فحص الحزمة المنزلة|در حال بررسی بسته دریافت‌شده
+Global v4 · подготовка|Global v4 · preparation|Global v4 · 准备|Global v4 · الإعداد|Global v4 · آماده‌سازی
+Подготовка Python 3 перед проверкой ядра. Вопросы о VPN пока не задаются.|Preparing Python 3 before checking the kernel. VPN questions come later.|正在准备 Python 3，然后检查内核。稍后将询问 VPN 设置。|إعداد Python 3 قبل فحص النواة. أسئلة VPN لاحقاً.|آماده‌سازی Python 3 پیش از بررسی هسته. پرسش‌های VPN بعداً مطرح می‌شوند.
+Идёт установка Python 3|Installing Python 3|正在安装 Python 3|جارٍ تثبيت Python 3|در حال نصب Python 3
+Проверка операционной системы|Operating system check|检查操作系统|فحص نظام التشغيل|بررسی سیستم‌عامل
+Установка Global v4 остановлена: обнаружена ОС %s. Требуется Debian 13+ или Ubuntu 24+. Системные изменения не выполнялись.\n|Global v4 installation stopped: detected OS %s. Debian 13+ or Ubuntu 24+ is required. No system changes were made.\n|Global v4 安装已停止：检测到操作系统 %s。需要 Debian 13+ 或 Ubuntu 24+。未进行系统更改。\n|توقف تثبيت Global v4: نظام التشغيل المكتشف %s. يلزم Debian 13+ أو Ubuntu 24+. لم تُجرَ تغييرات على النظام.\n|نصب Global v4 متوقف شد: سیستم‌عامل %s شناسایی شد. Debian 13+ یا Ubuntu 24+ لازم است. تغییری در سیستم ایجاد نشد.\n
+Обнаружена ОС: %s\n|Detected OS: %s\n|检测到操作系统：%s\n|نظام التشغيل المكتشف: %s\n|سیستم‌عامل شناسایی‌شده: %s\n
+Speedtest: download={down}, upload={up} Мбит/с. Установлена скорость: {mbit} Мбит/с.|Speedtest: download={down}, upload={up} Mbps. Configured speed: {mbit} Mbps.|Speedtest：下载={down}，上传={up} Mbps。配置速度：{mbit} Mbps。|Speedtest: التنزيل={down}، الرفع={up} ميغابت/ث. السرعة المضبوطة: {mbit} ميغابت/ث.|Speedtest: دریافت={down}، ارسال={up} مگابیت/ثانیه. سرعت تنظیم‌شده: {mbit} مگابیت/ثانیه.
+Reality target|Reality target|Reality 目标地址|وجهة Reality|مقصد Reality
+Reality SNI|Reality SNI|Reality SNI|اسم SNI لـ Reality|نام SNI مربوط به Reality
