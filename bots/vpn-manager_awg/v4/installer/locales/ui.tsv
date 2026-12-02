@@ -96,3 +96,17 @@ Global v4 · подготовка|Global v4 · preparation|Global v4 · 准备|G
 Speedtest: download={down}, upload={up} Мбит/с. Установлена скорость: {mbit} Мбит/с.|Speedtest: download={down}, upload={up} Mbps. Configured speed: {mbit} Mbps.|Speedtest：下载={down}，上传={up} Mbps。配置速度：{mbit} Mbps。|Speedtest: التنزيل={down}، الرفع={up} ميغابت/ث. السرعة المضبوطة: {mbit} ميغابت/ث.|Speedtest: دریافت={down}، ارسال={up} مگابیت/ثانیه. سرعت تنظیم‌شده: {mbit} مگابیت/ثانیه.
 Reality target|Reality target|Reality 目标地址|وجهة Reality|مقصد Reality
 Reality SNI|Reality SNI|Reality SNI|اسم SNI لـ Reality|نام SNI مربوط به Reality
+Будут установлены:|Components to install:|将安装以下组件：|المكونات التي ستُثبت:|اجزایی که نصب می‌شوند:
+Установленные компоненты:|Installed components:|已安装的组件：|المكونات المثبتة:|اجزای نصب‌شده:
+{component} — {transport}-порт {port}|{component} — {transport} port {port}|{component} — {transport} 端口 {port}|{component} — منفذ {transport} رقم {port}|{component} — درگاه {transport} شماره {port}
+Telegram-бот управления VPN|Telegram VPN management bot|Telegram VPN 管理机器人|بوت Telegram لإدارة VPN|ربات Telegram برای مدیریت VPN
+Фоновый обработчик заданий и сбор статистики|Background task worker and statistics timers|后台任务处理程序和统计定时器|معالج المهام الخلفي ومؤقتات الإحصاءات|پردازشگر کارهای پس‌زمینه و زمان‌سنج‌های آمار
+{component}: не выбран|{component}: not selected|{component}：未选择|{component}: غير محدد|{component}: انتخاب نشده
+Состав проверок:|Checks included:|检查项目：|الفحوصات المشمولة:|موارد بررسی:
+Соответствие реестра бота выбранным протоколам|Bot protocol registry matches the selection|机器人协议列表与所选协议一致|مطابقة سجل بروتوكولات البوت للاختيار|مطابقت فهرست پروتکل‌های ربات با انتخاب‌ها
+{component}: контроллер и состояние службы|{component}: controller and service state|{component}：控制器和服务状态|{component}: المتحكم وحالة الخدمة|{component}: کنترل‌کننده و وضعیت سرویس
+Сетевые правила, conntrack и доступ в Интернет с выбранного IP|Network rules, conntrack and Internet access from the selected IP|网络规则、conntrack 及所选 IP 的互联网访问|قواعد الشبكة وconntrack والوصول للإنترنت من عنوان IP المحدد|قوانین شبکه، conntrack و دسترسی اینترنت از IP انتخاب‌شده
+Модуль ядра AmneziaWG и headers загрузочных ядер|AmneziaWG kernel module and boot kernel headers|AmneziaWG 内核模块及启动内核头文件|وحدة نواة AmneziaWG وheaders لنوى الإقلاع|ماژول هسته AmneziaWG و headers هسته‌های بوت
+Telegram-бот, обработчик заданий и таймеры статистики|Telegram bot, task worker and statistics timers|Telegram 机器人、任务处理程序和统计定时器|بوت Telegram ومعالج المهام ومؤقتات الإحصاءات|ربات Telegram، پردازشگر کارها و زمان‌سنج‌های آمار
+Все перечисленные проверки пройдены.|All listed checks passed.|上述检查全部通过。|اجتازت جميع الفحوصات المذكورة.|همه بررسی‌های فهرست‌شده موفق بودند.
+Этап уже был проверен ранее; повторная проверка не выполнялась.|This step was verified earlier; it was not run again.|此步骤此前已验证，本次未重复运行。|تم التحقق من هذه الخطوة سابقاً؛ لم تُنفّذ مجدداً.|این مرحله قبلاً تأیید شده است؛ دوباره اجرا نشد.
