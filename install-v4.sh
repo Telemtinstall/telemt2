@@ -24,10 +24,10 @@ v4_prepare_translation() {
   local expected actual target directory temporary
   # BEGIN TRANSLATION HASHES
   case "$VPNBOT_LANG" in
-    ru) expected=ab27f1722500d1ad312a121f833ffb3bbfbce68255df041fd0fbd72ed721d7cf ;;
-    zh) expected=454559a044a43c64801526fb352725d8a3f0df0a448cd369488ca01b0465f663 ;;
-    ar) expected=708749ef68e0d6abd65b0d5fbcbf28e4a110427ed838310de9a3ef8900f1f793 ;;
-    fa) expected=cfd25e7bf064cefa4213e3f4d99ff541c1bb83afa02f2832f34e4314094c811f ;;
+    ru) expected=d8160d5f37eec151b5938af6bf919b74229e75830bbd38f98c39faff8f25e04d ;;
+    zh) expected=a7039ab7191ae455e6cb32361d86ddb92eb41f7d497b0ad40aa631879eefd61a ;;
+    ar) expected=750a855a49601fc8db0e4c041de41c1328e5d8e7c694bc3d31705b6391983007 ;;
+    fa) expected=2282b9490456854d261eefb890fba466eb1035c37068f1a2d9bca251d9a4abed ;;
   esac
   # END TRANSLATION HASHES
   for required in python3 curl sha256sum; do
@@ -46,7 +46,7 @@ v4_prepare_translation() {
   fi
   temporary="$(mktemp "$directory/.download.XXXXXXXX")" || return 1
   if ! curl --silent --show-error --fail --location --proto '=https' --tlsv1.2 --retry 3 --connect-timeout 15 --max-time 120 \
-    "https://raw.githubusercontent.com/Telemtinstall/telemt2/ed628e3cdbbe38877ffad85181dfb535a13a1a4d/bots/vpn-manager_awg/v4/installer/locales/$VPNBOT_LANG.sqlite3" -o "$temporary"; then
+    "https://raw.githubusercontent.com/Telemtinstall/telemt2/c5761c49666d5a04ffdb394e5c5f8edb45980ee2/bots/vpn-manager_awg/v4/installer/locales/$VPNBOT_LANG.sqlite3" -o "$temporary"; then
     rm -f -- "$temporary"
     echo "Cannot download language $VPNBOT_LANG." >&2; return 1
   fi
@@ -127,9 +127,9 @@ if ((v4_check_host)); then
 fi
 unset v4_check_host
 # End early OS check.
-VERSION=global-v4-2026.12.02.1
-SOURCE_COMMIT=aaf52e56acdfa8fa2576320057582458cf7f31b0
-MANIFEST_SHA256=f66bb55df65dc3b79773b366b913d21c741862b6d481c1affc2f63f58ec204fd
+VERSION=global-v4-2026.12.02.2
+SOURCE_COMMIT=d4c1bc4c27f28aa6a1fb07c731762c912d64e02a
+MANIFEST_SHA256=db6d671b8dd3748c4efa3d53a83055f1f7e105594c697a13755761c8f4d51a26
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 if [[ -f "$HERE/install-global.sh" && -f "$HERE/bots/vpn-manager_awg/SHA256SUMS" ]]; then
   exec bash "$HERE/install-global.sh" "$@"

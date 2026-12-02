@@ -12,8 +12,8 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 PACKAGE=ROOT/'global-vpnbot-v4'
 if not PACKAGE.exists():PACKAGE=ROOT/'bots/vpn-manager_awg/v4'
-ARCHIVE=ROOT/'global-releases/vpnbot-global-v4-2026.12.02.1-core.tar.gz'
-if not ARCHIVE.exists():ARCHIVE=ROOT/'releases/v4/vpnbot-global-v4-2026.12.02.1-core.tar.gz'
+ARCHIVE=ROOT/'global-releases/vpnbot-global-v4-2026.12.02.2-core.tar.gz'
+if not ARCHIVE.exists():ARCHIVE=ROOT/'releases/v4/vpnbot-global-v4-2026.12.02.2-core.tar.gz'
 
 
 class BootstrapDownloadTests(unittest.TestCase):
