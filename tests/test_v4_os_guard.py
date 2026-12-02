@@ -22,7 +22,7 @@ class OSGuardTests(unittest.TestCase):
                     with tempfile.TemporaryDirectory() as directory:
                         fixture = Path(directory) / 'os-release'
                         fixture.write_text(f'ID={os_id}\nVERSION_ID="{version}"\n')
-                        code = 'set -Eeuo pipefail\nuname() { echo Linux; }\n# Check the host' + guard.replace('/etc/os-release', str(fixture)) + '\necho REACHED'
+                        code = 'set -Eeuo pipefail\nuname() { echo Linux; }\nv4_text() { printf \'%s\' "$1"; }\nv4_heading() { :; }\n# Check the host' + guard.replace('/etc/os-release', str(fixture)) + '\necho REACHED'
                         result = subprocess.run(['bash', '-c', code], text=True, capture_output=True)
                         self.assertEqual(result.returncode == 0, supported, result.stderr)
                         self.assertEqual('REACHED' in result.stdout, supported)

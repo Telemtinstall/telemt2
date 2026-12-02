@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 SOURCE = Path(__file__).resolve().parents[1] / 'install-v4.sh'
 BLOCK = SOURCE.read_text().split("<<'PY'\n", 1)[1].split('\nPY\n', 1)[0]
-PREFIX = 'telemt2-test/bots/vpn-manager_awg/v4/'
+PREFIX = 'global-vpnbot-v4/'
 ORIGINAL_EXTRACTALL = tarfile.TarFile.extractall
 
 
