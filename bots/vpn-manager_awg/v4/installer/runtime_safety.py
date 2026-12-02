@@ -1,4 +1,5 @@
 """Boot-safe kernel prerequisites and conntrack policy from the validated USA/NL setup."""
+from i18n import t
 from pathlib import Path
 import os
 import platform
@@ -15,12 +16,12 @@ def ensure_build_memory(run):
     if not memory_swap_required(Path('/proc/meminfo').read_text()):
         return
     if shutil.disk_usage('/').free < 2 * 1024**3:
-        raise ValueError('Для сборки AWG на малой RAM нужен swap. Освободите минимум 2 ГиБ на диске либо настройте swap самостоятельно')
+        raise ValueError(t('Building AWG with low RAM requires swap. Free at least 2 GiB of disk space or configure swap manually'))
     directory = Path('/var/lib/vpnbot-global-v4')
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
     swap = directory / 'build.swap'
     if swap.exists() or swap.is_symlink():
-        raise ValueError('Обнаружен неактивный build.swap. Проверьте swapon --show и завершите настройку swap вручную')
+        raise ValueError(t('Inactive build.swap found. Check swapon --show and finish configuring swap manually'))
     run(['fallocate', '-l', '1G', str(swap)])
     swap.chmod(0o600)
     try:
@@ -36,7 +37,7 @@ def ensure_build_memory(run):
         backup.chmod(0o600)
     text = fstab.read_text()
     fstab.write_text(text.rstrip() + '\n' + str(swap) + ' none swap sw 0 0\n')
-    print('Добавлен 1 ГиБ swap для безопасной сборки AWG; запись сохранена в fstab.')
+    print(t('Added 1 GiB of swap for AWG compilation; entry saved in fstab.'))
 
 
 def headers_meta():
@@ -44,7 +45,7 @@ def headers_meta():
     if info.get('ID') == 'debian':
         arch = {'x86_64': 'amd64', 'aarch64': 'arm64'}.get(platform.machine())
         if not arch:
-            raise ValueError('Поддерживаются amd64 и arm64')
+            raise ValueError(t('amd64 and arm64 are supported'))
         return ['linux-headers-' + arch]
     return ['linux-headers-generic']
 
@@ -76,7 +77,7 @@ def verify_conntrack():
     maximum = int((root/'nf_conntrack_max').read_text())
     count = int((root/'nf_conntrack_count').read_text())
     if maximum < 65536 or int((root/'nf_conntrack_tcp_timeout_time_wait').read_text()) != 30:
-        raise ValueError('Не применены настройки conntrack; проверьте module-load и sysctl')
+        raise ValueError(t('Conntrack settings were not applied; check module-load and sysctl'))
     if count >= maximum * .8:
-        raise ValueError('Conntrack заполнен более чем на 80%; установка не подтверждена. Проверьте conntrack -S и нагрузку relay')
+        raise ValueError(t('Conntrack is over 80% full; installation is not verified. Check conntrack -S and relay load'))
     return {'count':count, 'maximum':maximum, 'time_wait':30}

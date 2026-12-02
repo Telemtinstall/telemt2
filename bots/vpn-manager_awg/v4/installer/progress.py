@@ -1,4 +1,5 @@
 """Three-line terminal status and private, filtered child-process diagnostics."""
+from i18n import t
 from contextlib import contextmanager
 from collections import deque
 from datetime import datetime, timezone
@@ -14,11 +15,11 @@ import tempfile
 import threading
 
 SENSITIVE = re.compile(r'(?i)(?:vless://|vpn://|hysteria2://|hy2://|private.?key|preshared.?key|password|token|secret|uuid|BEGIN .*KEY)')
-LABELS = {'dependencies':'Идёт обновление списка пакетов', 'packages':'Идёт установка системных пакетов',
-          'backup':'Идёт сохранение резервной копии',
-          'amnezia31':'Идёт установка AmneziaWG 3.1', 'vless':'Идёт установка VLESS',
-          'hysteria2':'Идёт установка Hysteria 2', 'bot':'Идёт установка бота и очереди задач',
-          'verification':'Идёт проверка VPN, бота и служб'}
+LABELS = {'dependencies':t('Updating package lists'), 'packages':t('Installing system packages'),
+          'backup':t('Saving a backup'),
+          'amnezia31':t('Installing AmneziaWG 3.1'), 'vless':t('Installing VLESS'),
+          'hysteria2':t('Installing Hysteria 2'), 'bot':t('Installing the bot and task queue'),
+          'verification':t('Checking VPN, bot and services')}
 
 
 def safe_output(line, secrets=()):
@@ -42,7 +43,7 @@ class Dashboard:
             return
         width = max(10, shutil.get_terminal_size((80, 24)).columns - 1)
         title = title[:max(0, width - 3)] + '  ' + '|/-\\'[self.tick % 4]
-        rows = ['Global v4 · установка', title, detail]
+        rows = [t('Global v4 · installation'), title, detail]
         if self.drawn: self.stream.write('\x1b[3A')
         for row in rows:
             self.stream.write('\r\x1b[2K' + row[:width] + '\n')
@@ -57,7 +58,8 @@ class Dashboard:
 
 
 @contextmanager
-def activity(title, detail='Пожалуйста, дождитесь завершения'):
+def activity(title, detail=t('Please wait until completion')):
+    title, detail = t(title), t(detail)
     # Prompts are always outside this context. No cursor hiding or raw terminal mode.
     dashboard = Dashboard()
     stop = threading.Event()
@@ -76,7 +78,7 @@ def private_log(directory=None):
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     info = directory.lstat()
     if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) & 0o077:
-        raise ValueError('Каталог журнала должен принадлежать текущему пользователю и иметь права 0700')
+        raise ValueError(t('The log directory must be owned by the current user with permissions 0700'))
     fd, name = tempfile.mkstemp(prefix=datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-'), suffix='.log', dir=directory)
     os.fchmod(fd, 0o600)
     return os.fdopen(fd, 'w', encoding='utf-8'), Path(name)
@@ -86,9 +88,10 @@ class CommandError(RuntimeError):
     pass
 
 
-def run_process(command, *, title='Идёт выполнение этапа', env=None, cwd=None, check=True,
+def run_process(command, *, title=t('Running installation step'), env=None, cwd=None, check=True,
                 timeout=None, log_directory=None):
     """Drain both pipes in one reader, filter before disk, stop the whole process group."""
+    title = t(title)
     stream, log_path = private_log(log_directory)
     environment = env if env is not None else os.environ
     secrets = [str(value) for key, value in environment.items()
@@ -100,7 +103,7 @@ def run_process(command, *, title='Идёт выполнение этапа', en
     thread = None
     try:
         stream.write(title + '\n'); stream.flush()
-        with activity(title, 'Журнал: ' + str(log_path)):
+        with activity(title, t('Log: ') + str(log_path)):
             process = subprocess.Popen([str(v) for v in command], env=env, cwd=cwd,
                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                 start_new_session=True)
@@ -126,7 +129,7 @@ def run_process(command, *, title='Идёт выполнение этапа', en
             try:
                 result = process.wait(timeout=timeout)
                 thread.join(timeout=3)
-                if thread.is_alive(): raise CommandError('Дочерний процесс оставил открытый канал вывода')
+                if thread.is_alive(): raise CommandError(t('A child process left its output pipe open'))
             finally:
                 if process.poll() is None or (thread and thread.is_alive()):
                     try: os.killpg(process.pid, signal.SIGTERM)
@@ -146,18 +149,18 @@ def run_process(command, *, title='Идёт выполнение этапа', en
                     os.close(process.stdout.fileno())
                 else:
                     process.stdout.close()
-        if failure: raise CommandError('Не удалось сохранить журнал этапа') from failure[0]
-        stream.write('Код завершения: ' + str(result) + '\n')
+        if failure: raise CommandError(t('Could not save the installation step log')) from failure[0]
+        stream.write(t('Exit code: ') + str(result) + '\n')
         if result:
             # Never print profiles, arbitrary child output, or secrets on the terminal.
             reason = next((line for line in reversed(tail) if re.search(r'(?i)(ошибка|error|failed|fatal|не совпадает)', line)), None)
             if reason: print(reason, file=sys.stderr)
-            print('Подробности: ' + str(log_path), file=sys.stderr)
+            print(t('Details: ') + str(log_path), file=sys.stderr)
             reported = True
-            if check: raise CommandError(title + ': код ' + str(result))
+            if check: raise CommandError(title + t(': code ') + str(result))
         return subprocess.CompletedProcess(command, result)
     except (OSError, RuntimeError, subprocess.SubprocessError, KeyboardInterrupt):
-        if not reported: print('Подробности: ' + str(log_path), file=sys.stderr)
+        if not reported: print(t('Details: ') + str(log_path), file=sys.stderr)
         raise
     finally:
         stream.close()

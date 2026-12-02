@@ -1,4 +1,5 @@
 """Friendly HTTPS preflight and explicit consent for a local certificate/site."""
+from i18n import t
 import ipaddress
 import socket
 import ssl
@@ -9,7 +10,7 @@ from urllib.parse import urlsplit, urlunsplit
 def normalize_url(value):
     value = value.strip()
     if not value or any(c.isspace() for c in value):
-        raise ValueError('Укажите домен или HTTPS-адрес без пробелов')
+        raise ValueError(t('Enter a domain or HTTPS URL without spaces'))
     if '://' not in value:
         value = 'https://' + value
     try:
@@ -27,7 +28,7 @@ def normalize_url(value):
             authority += ':' + str(port)
         return urlunsplit(('https', authority, parts.path, parts.query, ''))
     except (ValueError, UnicodeError):
-        raise ValueError('Укажите домен или HTTPS-адрес без логина и пароля') from None
+        raise ValueError(t('Enter a domain or HTTPS URL without credentials')) from None
 
 
 def https_available(url):
@@ -72,7 +73,7 @@ def prepare_site(questionnaire, ip):
         state.save()
         host = urlsplit(url).hostname
         local = resolved.get('HY_MASQUERADE_MODE', answers.get('HY_MASQUERADE_MODE', 'proxy')) == 'local'
-        with activity('Идёт проверка HTTPS сайта-маскировки'):
+        with activity(t('Checking masquerade website HTTPS')):
             available = not local and https_available(url)
             owned = False if available else points_to_server(host, ip)
         if available:
@@ -88,20 +89,19 @@ def prepare_site(questionnaire, ip):
             state.save()
             return
         if owned:
-            print('HTTPS для ' + host + ' пока недоступен. Домен указывает на этот сервер.')
-            print('Можно получить сертификат Let’s Encrypt и включить локальную HTTPS-страницу в Hysteria.')
+            print(t('HTTPS for ') + host + t(' is not available yet. The domain points to this server.'))
+            print(t('You can obtain a Let’s Encrypt certificate and enable a local HTTPS page in Hysteria.'))
             if questionnaire.silent:
-                raise ValueError('Для настройки сертификата задайте [hysteria2] masquerade_mode=local; '
-                                 'либо выберите другой домен с работающим HTTPS')
-            if questionnaire.yes_no('certificate:' + host, 'Настроить сертификат и HTTPS-страницу для ' + host):
+                raise ValueError(t('To configure a certificate, set [hysteria2] masquerade_mode=local; or choose another domain with working HTTPS'))
+            if questionnaire.yes_no('certificate:' + host, t('Set up a certificate and HTTPS page for ') + host):
                 resolved['HY_MASQUERADE_MODE'] = 'local'
                 state.save()
                 return
         else:
-            print('HTTPS для ' + host + ' недоступен, а домен не указывает на выбранный IP этого сервера.')
-            print('Установить сертификат на чужом сервере этот установщик не может. Выберите другой домен с HTTPS.')
+            print(t('HTTPS for ') + host + t(" is unavailable and its domain does not point to this server's selected IP."))
+            print(t('This installer cannot issue a certificate on another server. Choose another domain with HTTPS.'))
             if questionnaire.silent:
-                raise ValueError('Выберите другой домен с работающим HTTPS в [hysteria2] masquerade_url')
+                raise ValueError(t('Choose another domain with working HTTPS in [hysteria2] masquerade_url'))
         answers.pop('HY_MASQUERADE', None)
         resolved.pop('HY_MASQUERADE_MODE', None)
         # Explicit local mode applies to the previous site only; the next entry is a new choice.

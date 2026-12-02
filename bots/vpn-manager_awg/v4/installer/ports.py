@@ -1,4 +1,5 @@
 """Conservative port preflight; wildcard and IPv6 binds reserve the port too."""
+from i18n import t
 import subprocess
 
 def validate(plan, occupied=()):
@@ -9,10 +10,10 @@ def validate(plan, occupied=()):
             raise ValueError(f'{owner}: invalid port {port}')
         key = transport, port
         if key in seen:
-            raise ValueError(f'Конфликт выбранных модулей: {seen[key]} и {owner} используют {transport}/{port}; измените порт в INI')
+            raise ValueError(t('Selected module conflict: ') + seen[key] + t(' and ') + owner + t(' use ') + f'{transport}/{port}' + t('; change the port in the INI file'))
         seen[key] = owner
         if key in occupied:
-            raise ValueError(f'{owner}: {transport}/{port} уже занят; выберите другой порт')
+            raise ValueError(f'{owner}: {transport}/{port}' + t(' is already in use; choose another port'))
 
 def occupied_ports():
     result = set()
@@ -27,7 +28,7 @@ def occupied_ports():
     # Include published Docker ports and existing NAT port rules conservatively.
     nft = subprocess.run(['nft', '-j', 'list', 'ruleset'], capture_output=True, text=True)
     if nft.returncode:
-        raise RuntimeError('Не удалось проверить nftables: установка остановлена')
+        raise RuntimeError(t('Could not verify nftables: installation stopped'))
     import json
     def walk(obj):
         if isinstance(obj, dict):
@@ -57,12 +58,12 @@ def occupied_ports():
     import shutil, re
     if shutil.which('iptables-legacy-save'):
         legacy=subprocess.run(['iptables-legacy-save','-t','nat'],capture_output=True,text=True)
-        if legacy.returncode:raise RuntimeError('Не удалось проверить legacy NAT')
+        if legacy.returncode:raise RuntimeError(t('Could not verify legacy NAT'))
         for line in legacy.stdout.splitlines():
             if not re.search(r'-j (?:DNAT|REDIRECT)\b',line):continue
             protocol=re.search(r'-p (tcp|udp)\b',line)
             ports=re.search(r'--dports? ([0-9,:-]+)',line)
-            if not protocol or not ports:raise RuntimeError('Неизвестная legacy NAT-резервация; проверьте вручную')
+            if not protocol or not ports:raise RuntimeError(t('Unknown legacy NAT reservation; check manually'))
             for value in ports[1].split(','):
                 bounds=re.split('[:-]',value);lo=int(bounds[0]);hi=int(bounds[-1])
                 result.update((protocol[1],p) for p in range(lo,hi+1))

@@ -1,4 +1,6 @@
 """Explicit protocol choices; every accepted answer is checkpointed immediately."""
+from i18n import t
+from i18n import section
 import getpass
 import secrets
 from masquerade import normalize_url
@@ -15,22 +17,22 @@ class Questionnaire:
 
     def validate_value(self, key, value, choices):
         if not value:
-            raise ValueError('Ответ не должен быть пустым')
+            raise ValueError(t('The answer cannot be empty'))
         if choices and value not in choices:
-            raise ValueError(key + ': допустимо ' + ', '.join(sorted(choices)))
+            raise ValueError(key + t(': allowed values: ') + ', '.join(sorted(choices)))
         validate_common({key: value}, [])
         if key == 'BOT_TOKEN' and value == 'REPLACE_BOT_TOKEN':
-            raise ValueError('Введите реальный токен BotFather')
+            raise ValueError(t('Enter a real BotFather token'))
         if key in {'HY_DOMAIN', 'VLESS_DOMAIN'} or (key=='VPN_ENDPOINT_DOMAIN' and value!='-'):
             domain_name(value)
         if key in {'AWG31_PORT', 'VLESS_PORT', 'HY_PORT'}:
             if not value.isdigit() or not 1 <= int(value) <= 65535:
-                raise ValueError('Порт должен быть целым числом от 1 до 65535')
+                raise ValueError(t('Port must be an integer from 1 to 65535'))
         if key in {'HY_MIN_PACKET', 'HY_MAX_PACKET'}:
             if not value.isdigit() or not 1 <= int(value) <= 2048:
-                raise ValueError('Размер Gecko: целое число от 1 до 2048')
+                raise ValueError(t('Gecko size: an integer from 1 to 2048'))
             if key == 'HY_MAX_PACKET' and int(value) < int(self.answers.get('HY_MIN_PACKET', '1')):
-                raise ValueError('Максимальный размер Gecko должен быть не меньше минимального')
+                raise ValueError(t('Gecko maximum size must not be smaller than the minimum'))
 
     def ask(self, key, label, default=None, secret=False, choices=None):
         while True:
@@ -39,7 +41,7 @@ class Questionnaire:
             if not value:
                 if self.silent:
                     if default is None:
-                        raise ValueError('Для --silent требуется ' + key)
+                        raise ValueError(t('--silent requires ') + key)
                     value = default() if callable(default) else default
                 else:
                     hint = f' [{default}]' if default is not None and not secret and not callable(default) else ''
@@ -65,17 +67,17 @@ class Questionnaire:
         saved = self.state.data['selection'].get(key)
         if saved is not None:
             if saved not in choices:
-                raise ValueError('Повреждён сохранённый выбор: ' + key)
+                raise ValueError(t('Saved selection is corrupted: ') + key)
             return saved
         if self.silent:
-            raise ValueError('Для --silent задайте --onlyprotocol или секцию [protocols] в INI')
+            raise ValueError(t('For --silent, set --onlyprotocol or the INI [protocols] section'))
         while True:
             value = input(label + ': ').strip().lower()
             if value in choices:
                 self.state.data['selection'][key] = value
                 self.state.save()
                 return value
-            print('Нужно явно выбрать: ' + ', '.join(sorted(choices)))
+            print(t('Please choose explicitly: ') + ', '.join(sorted(choices)))
 
     def yes_no(self, key, label):
         # Keep already accepted answers from the first v3 builds after a restart.
@@ -88,18 +90,24 @@ class Questionnaire:
     def select_protocols(self):
         if self.state.data.get('protocols'):
             return selected_valid(self.state.data['protocols'])
-        all_awg = self.yes_no('all', 'Установить все совместимые VPN (AmneziaWG 3.1 и один из VLESS/Hysteria 2)')
+        # Old 'install all' answers already imply AWG; do not ask again on resume.
+        selection = self.state.data['selection']
+        if selection.get('all') in {'y', 'да'}:
+            selection['all'] = 'y'
+            selection.setdefault('amnezia31', 'y')
+            self.state.save()
+        section(t('Install AmneziaWG 3.1'))
         chosen = []
         for name in PROTOCOLS[:1]:
-            if all_awg or self.yes_no(name, 'Установить ' + LABELS[name]):
+            if self.yes_no(name, t('Install ') + LABELS[name]):
                 chosen.append(name)
+        section(t('Choose an additional VPN'))
         if not self.silent and 'alternative' not in self.state.data['selection']:
-            if not all_awg:
-                print('0 — Ничего не устанавливать (без VLESS и Hysteria 2)')
+            print(t('Which additional protocol should be installed?'))
+            print(t('0 — Install neither VLESS nor Hysteria 2'))
             print('1 — VLESS')
             print('2 — Hysteria 2')
-        alternative = self.choose('alternative', 'Выберите 1/2' if all_awg else 'Выберите 0/1/2',
-                                  {'1', '2'} if all_awg else {'0', '1', '2'})
+        alternative = self.choose('alternative', t('Choose 0/1/2'), {'0', '1', '2'})
         if alternative != '0':
             chosen.append({'1': 'vless', '2': 'hysteria2'}[alternative])
         self.state.data['protocols'] = selected_valid(chosen)
@@ -107,29 +115,34 @@ class Questionnaire:
         return chosen
 
     def collect(self, chosen):
-        self.ask('VPN_PUBLIC_HOST', 'Публичный IPv4 сервера или auto', 'auto')
-        self.ask('VPN_ENDPOINT_DOMAIN', 'Домен VPN (A-запись настраивается вручную), или - без домена', '-')
-        self.ask('VPN_INITIAL_CLIENT', 'Имя первого VPN-пользователя', 'vpnuser1')
-        self.ask('ADMIN_BOT', 'Telegram ID администраторов через запятую')
-        self.ask('BOT_TOKEN', 'Токен Telegram-бота', secret=True)
-        self.ask('SERVER_CHANNEL_MBIT', 'Скорость канала, Мбит/с, или auto (Speedtest)', 'auto')
-        for name, key, default in [('amnezia31', 'AWG31_PORT', '1235'),
-                                   ('vless', 'VLESS_PORT', '443'), ('hysteria2', 'HY_PORT', '443')]:
-            if name in chosen:
-                transport = 'TCP' if name == 'vless' else 'UDP'
-                self.ask(key, LABELS[name] + ': внешний ' + transport + '-порт VPN', default)
+        section(t('General VPN settings'))
+        self.ask('VPN_PUBLIC_HOST', t('Server public IPv4 or auto'), 'auto')
+        self.ask('VPN_ENDPOINT_DOMAIN', t('VPN domain (set its A record manually), or - for no domain'), '-')
+        self.ask('VPN_INITIAL_CLIENT', t('First VPN user name'), 'vpnuser1')
+        section(t('Telegram bot setup'))
+        self.ask('ADMIN_BOT', t('Administrator Telegram IDs, comma-separated'))
+        self.ask('BOT_TOKEN', t('Telegram bot token'), secret=True)
+        section(t('Connection speed'))
+        self.ask('SERVER_CHANNEL_MBIT', t('Connection speed in Mbps, or auto (Speedtest)'), 'auto')
+        if 'amnezia31' in chosen:
+            section(t('AmneziaWG 3.1 setup'))
+            self.ask('AWG31_PORT', t('External VPN UDP port'), '1235')
         if 'vless' in chosen:
-            mode = self.ask('VLESS_MODE', 'Режим VLESS: reality / direct / mask', choices={'reality', 'direct', 'mask'})
+            section(t('VLESS setup'))
+            self.ask('VLESS_PORT', t('External VPN TCP port'), '443')
+            mode = self.ask('VLESS_MODE', t('VLESS mode: reality / direct / mask'), choices={'reality', 'direct', 'mask'})
             if mode == 'mask':
-                self.ask('VLESS_DOMAIN', 'Домен VLESS для HTTPS-маскировки')
+                self.ask('VLESS_DOMAIN', t('VLESS domain for HTTPS masquerading'))
             if mode == 'reality':
-                self.ask('REALITY_TARGET', 'Reality target', 'www.google.com:443')
-                self.ask('REALITY_SERVER_NAME', 'Reality SNI', 'www.google.com')
+                self.ask('REALITY_TARGET', t('Reality target'), 'www.google.com:443')
+                self.ask('REALITY_SERVER_NAME', t('Reality SNI'), 'www.google.com')
         if 'hysteria2' in chosen:
+            section(t('Hysteria 2 setup'))
+            self.ask('HY_PORT', t('External VPN UDP port'), '443')
             if not self.silent and not self.answers.get('HY_DOMAIN'):
-                print('Домен нужен для TLS-сертификата во всех режимах Hysteria 2.')
-                print('A-запись должна вести на IPv4 сервера; получение и продление сертификата используют TCP-порт 80.')
-            self.ask('HY_DOMAIN', 'Домен Hysteria 2 (A-запись должна вести на сервер)')
+                print(t('A domain is required for a TLS certificate in every Hysteria 2 mode.'))
+                print(t('The A record must point to the server IPv4; certificate issuance and renewal use TCP port 80.'))
+            self.ask('HY_DOMAIN', t('Hysteria 2 domain (its A record must point to the server)'))
             mode = self.hysteria_mode()
             if mode == 'none':
                 self.answers.setdefault('HY_MASQUERADE_MODE', 'proxy')
@@ -137,11 +150,11 @@ class Questionnaire:
                     self.answers['HY_MASQUERADE'] = normalize_url(self.answers['HY_DOMAIN'])
                 self.ask_site_url()
             else:
-                self.ask('HY_OBFS_PASSWORD', 'Пароль обфускации (Enter — сгенерировать)',
+                self.ask('HY_OBFS_PASSWORD', t('Obfuscation password (Enter to generate)'),
                          lambda: secrets.token_urlsafe(32), secret=True)
             if mode == 'gecko':
-                self.ask('HY_MIN_PACKET', 'Gecko: минимальный размер', '512')
-                self.ask('HY_MAX_PACKET', 'Gecko: максимальный размер', '1200')
+                self.ask('HY_MIN_PACKET', t('Gecko: minimum packet size'), '512')
+                self.ask('HY_MAX_PACKET', t('Gecko: maximum packet size'), '1200')
             self.answers.setdefault('HY_VERSION', 'app/v2.13.0')
             self.state.save()
         validate_common(self.answers, chosen, require=True)
@@ -154,11 +167,11 @@ class Questionnaire:
                 raise ValueError('HY_OBFS: none / salamander / gecko')
             return mode
         if not self.silent:
-            print('Режим Hysteria:')
-            print('1 — none — обычный HTTP/3 с сайтом-маскировкой.')
-            print('2 — salamander — пакеты выглядят как случайные данные; нужен пароль обфускации.')
-            print('3 — gecko — экспериментальный: Salamander с фрагментацией и дополнением пакетов рукопожатия.')
-        choice = self.choose('hysteria_obfs', 'Выберите 1/2/3', {'1', '2', '3'})
+            print(t('Hysteria mode:'))
+            print(t('1 — none — standard HTTP/3 with a masquerade website.'))
+            print(t('2 — salamander — packets resemble random data; an obfuscation password is required.'))
+            print(t('3 — gecko — experimental: Salamander with handshake packet fragmentation and padding.'))
+        choice = self.choose('hysteria_obfs', t('Choose 1/2/3'), {'1', '2', '3'})
         mode = {'1': 'none', '2': 'salamander', '3': 'gecko'}[choice]
         self.answers['HY_OBFS'] = mode
         self.state.save()
@@ -169,8 +182,8 @@ class Questionnaire:
             value = self.answers.get('HY_MASQUERADE')
             if not value:
                 if self.silent:
-                    raise ValueError('Для --silent требуется [hysteria2] masquerade_url')
-                value = input('Сайт-маскировка (домен или HTTPS-адрес): ').strip()
+                    raise ValueError(t('--silent requires [hysteria2] masquerade_url'))
+                value = input(t('Masquerade website (domain or HTTPS URL): ')).strip()
             try:
                 url = normalize_url(value)
             except ValueError as error:

@@ -1,4 +1,5 @@
 """Strict INI answers; no interpolation, shell sourcing, or implicit protocol choice."""
+from i18n import t
 import configparser
 import os
 from pathlib import Path
@@ -16,26 +17,26 @@ FIELDS={
 def load_ini(path):
     path=Path(path)
     metadata=path.lstat()
-    if not stat.S_ISREG(metadata.st_mode):raise ValueError('INI должен быть обычным файлом, без символьной ссылки')
+    if not stat.S_ISREG(metadata.st_mode):raise ValueError(t('INI must be a regular file, not a symbolic link'))
     parser=configparser.ConfigParser(interpolation=None,strict=True)
     try:
         with path.open(encoding='utf-8') as stream:parser.read_file(stream)
-    except (configparser.Error,UnicodeError):raise ValueError('Некорректный INI: проверьте секции, переменные и повторы') from None
-    if parser.defaults():raise ValueError('Секция DEFAULT запрещена: указывайте ответы в соответствующих секциях')
+    except (configparser.Error,UnicodeError):raise ValueError(t('Invalid INI: check sections, variables and duplicates')) from None
+    if parser.defaults():raise ValueError(t('The DEFAULT section is forbidden: put answers in their corresponding sections'))
     answers={};protocols=None
     for section in parser.sections():
         allowed={'amnezia31','vless_or_hysteria2'} if section=='protocols' else FIELDS.get(section)
-        if allowed is None:raise ValueError('Неизвестная секция INI: '+section)
+        if allowed is None:raise ValueError(t('Unknown INI section: ')+section)
         for key in parser[section]:
-            if key not in allowed:raise ValueError('Неизвестная переменная INI: '+section+'.'+key)
+            if key not in allowed:raise ValueError(t('Unknown INI variable: ')+section+'.'+key)
         if section=='protocols':
             protocols=[]
             for name in ('amnezia31',):
                 value=parser[section].get(name,'').strip().lower()
-                if value not in {'yes','no'}:raise ValueError('protocols.'+name+': требуется yes или no')
+                if value not in {'yes','no'}:raise ValueError('protocols.'+name+t(': yes or no is required'))
                 if value=='yes':protocols.append(name)
             alternative=parser[section].get('vless_or_hysteria2','').strip()
-            if alternative not in {'0','1','2'}:raise ValueError('VLESS / Hysteria 2? Укажите protocols.vless_or_hysteria2 = 0, 1 или 2')
+            if alternative not in {'0','1','2'}:raise ValueError(t('VLESS / Hysteria 2? Set protocols.vless_or_hysteria2 = 0, 1 or 2'))
             if alternative!='0':protocols.append({'1':'vless','2':'hysteria2'}[alternative])
         else:
             for key,env in FIELDS[section].items():
@@ -46,25 +47,25 @@ def load_ini(path):
         owners={os.geteuid()}
         if os.environ.get('SUDO_UID','').isdigit():owners.add(int(os.environ['SUDO_UID']))
         if metadata.st_uid not in owners or stat.S_IMODE(metadata.st_mode)&0o077:
-            raise ValueError('INI с секретами должен принадлежать текущему пользователю и иметь права 0600 (chmod 600)')
+            raise ValueError(t('An INI file containing secrets must be owned by the current user with permissions 0600 (chmod 600)'))
     return answers,protocols
 
 def merge_protocols(configured,cli):
     if configured is not None and cli is not None and set(configured)!=set(cli):
-        raise ValueError('Конфликт: --onlyprotocol противоречит выбору VPN в INI; укажите один согласованный набор')
+        raise ValueError(t('Conflict: --onlyprotocol contradicts the INI VPN selection; specify one consistent set'))
     return list(dict.fromkeys(cli)) if cli else configured
 
 
 def selected_valid(values):
     allowed = {'amnezia31', 'vless', 'hysteria2'}
     if 'amnezia20' in values:
-        raise ValueError('AmneziaWG 2.0 удалена из Global v4. Старый план не изменён; продолжите его прежним установщиком')
+        raise ValueError(t('AmneziaWG 2.0 was removed from Global v4. The old plan is unchanged; resume it with its original installer'))
     if not values:
-        raise ValueError('Нужно выбрать хотя бы один VPN')
+        raise ValueError(t('Select at least one VPN'))
     if set(values) - allowed:
-        raise ValueError('Неизвестный протокол')
+        raise ValueError(t('Unknown protocol'))
     if {'vless', 'hysteria2'} <= set(values):
-        raise ValueError('VLESS и Hysteria 2 одновременно запрещены')
+        raise ValueError(t('VLESS and Hysteria 2 cannot be installed together'))
     return list(dict.fromkeys(values))
 
 
@@ -79,7 +80,7 @@ def build_plan(answers, protocols):
         try:
             port = int(answers.get(key, default))
         except (ValueError, TypeError):
-            raise ValueError(key + ': требуется целый номер порта') from None
+            raise ValueError(key + t(': an integer port number is required')) from None
         plan.append((transport, port, name))
     if 'vless' in protocols:
         plan.append(('tcp', 10085, 'vless:api'))
@@ -103,7 +104,7 @@ def validate_answers(answers, protocols):
     if not protocols:
         return
     if 'hysteria2' in protocols and name and name != '-' and answers.get('HY_DOMAIN') and name != answers['HY_DOMAIN']:
-        raise ValueError('Общий домен VPN должен совпадать с TLS-доменом Hysteria 2')
+        raise ValueError(t('The common VPN domain must match the Hysteria 2 TLS domain'))
     from ports import validate
     if 'vless' in protocols:
         mode = answers.get('VLESS_MODE')
@@ -117,9 +118,9 @@ def validate_answers(answers, protocols):
             try:
                 lo, hi = int(answers.get('HY_MIN_PACKET', 512)), int(answers.get('HY_MAX_PACKET', 1200))
             except (ValueError, TypeError):
-                raise ValueError('Размеры Gecko должны быть целыми числами') from None
+                raise ValueError(t('Gecko sizes must be integers')) from None
             if not 1 <= lo <= hi <= 2048:
-                raise ValueError('Gecko: требуется 1 <= min_packet_size <= max_packet_size <= 2048')
+                raise ValueError(t('Gecko requires 1 <= min_packet_size <= max_packet_size <= 2048'))
     validate(build_plan(answers, protocols))
 
 
@@ -131,15 +132,15 @@ def domain_name(value):
     except ValueError:
         pass
     else:
-        raise ValueError('Нужно DNS-имя, а не IP')
+        raise ValueError(t('A DNS name is required, not an IP address'))
     try:
         ascii_name = value.encode('idna').decode('ascii').lower()
     except UnicodeError:
-        raise ValueError('Некорректное DNS-имя') from None
+        raise ValueError(t('Invalid DNS name')) from None
     labels = ascii_name.split('.')
     if (len(ascii_name) > 253 or len(labels) < 2
             or any(not re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?', label) for label in labels)):
-        raise ValueError('Некорректное DNS-имя')
+        raise ValueError(t('Invalid DNS name'))
     return ascii_name
 
 
@@ -160,34 +161,34 @@ def validate_common(answers, protocols=None, require=False):
             required.append('HY_MASQUERADE')
     missing = [key for key in required if not answers.get(key)]
     if require and missing:
-        raise ValueError('Не заполнены обязательные ответы: ' + ', '.join(missing))
+        raise ValueError(t('Required answers are missing: ') + ', '.join(missing))
     value = answers.get('VPN_PUBLIC_HOST')
     if value and value != 'auto':
         try:
             address = ipaddress.IPv4Address(value)
         except ipaddress.AddressValueError:
-            raise ValueError('[server] public_ip: нужен публичный IPv4 или auto') from None
+            raise ValueError(t('[server] public_ip: a public IPv4 or auto is required')) from None
         if not address.is_global:
-            raise ValueError('[server] public_ip: замените адрес примера публичным IPv4 сервера')
+            raise ValueError(t("[server] public_ip: replace the example with the server's public IPv4"))
     value = answers.get('SERVER_CHANNEL_MBIT')
     if value and value != 'auto':
         try:
             speed = float(value)
         except ValueError:
-            raise ValueError('[server] channel_mbit: положительное число или auto') from None
+            raise ValueError(t('[server] channel_mbit: a positive number or auto')) from None
         if not math.isfinite(speed) or speed <= 0:
-            raise ValueError('[server] channel_mbit: положительное конечное число или auto')
+            raise ValueError(t('[server] channel_mbit: a positive finite number or auto'))
     value = answers.get('BOT_TOKEN')
     if value and not re.fullmatch(r'[0-9]+:[^\s]+', value):
         # Permit the published placeholder only in non-installing/partial checks.
         if require or value != 'REPLACE_BOT_TOKEN':
-            raise ValueError('BOT_TOKEN: замените пример реальным токеном BotFather')
+            raise ValueError(t('BOT_TOKEN: replace the example with a real BotFather token'))
     value = answers.get('ADMIN_BOT')
     if value and not re.fullmatch(r'[0-9]+(,[0-9]+)*', value):
-        raise ValueError('ADMIN_BOT: числовые ID через запятую без пробелов')
+        raise ValueError(t('ADMIN_BOT: numeric IDs separated by commas without spaces'))
     value = answers.get('VPN_INITIAL_CLIENT')
     if value and not re.fullmatch(r'[A-Za-z0-9_.-]{1,32}', value):
-        raise ValueError('[server] initial_client: 1–32 символа, латиница, цифры, точка, _, -')
+        raise ValueError(t('[server] initial_client: 1–32 characters: Latin letters, digits, dot, _, -'))
     domains = []
     if 'vless' in protocols and answers.get('VLESS_MODE') == 'mask':
         domains.append('VLESS_DOMAIN')
@@ -195,9 +196,9 @@ def validate_common(answers, protocols=None, require=False):
         domains.append('HY_DOMAIN')
         version = answers.get('HY_VERSION', 'app/v2.13.0')
         if not re.fullmatch(r'app/v2\.\d+\.\d+', version):
-            raise ValueError('[hysteria2] version: нужен точный тег app/v2.x.y')
+            raise ValueError(t('[hysteria2] version: an exact app/v2.x.y tag is required'))
         if answers.get('HY_OBFS') == 'gecko' and tuple(map(int, version[5:].split('.'))) < (2, 9, 2):
-            raise ValueError('Gecko требует Hysteria 2.9.2+')
+            raise ValueError(t('Gecko requires Hysteria 2.9.2+'))
         if answers.get('HY_MASQUERADE_MODE', 'proxy') not in {'proxy', 'local'}:
             raise ValueError('[hysteria2] masquerade_mode: proxy / local')
         if answers.get('HY_OBFS') == 'none' and answers.get('HY_MASQUERADE'):
@@ -210,10 +211,10 @@ def validate_common(answers, protocols=None, require=False):
 
 def validate_silent(answers, protocols):
     if not protocols:
-        raise ValueError('Для --silent требуется --onlyprotocol или секция protocols в --config')
+        raise ValueError(t('--silent requires --onlyprotocol or a protocols section in --config'))
     selected_valid(protocols)
     try:
         validate_common(answers, protocols, require=True)
     except ValueError as error:
-        raise ValueError('Тихий режим: ' + str(error)) from None
+        raise ValueError(t('Silent mode: ') + str(error)) from None
     validate_answers(answers, protocols)

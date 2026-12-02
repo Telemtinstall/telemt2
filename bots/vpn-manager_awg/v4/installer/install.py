@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """Global v4 coordinator: validate → kernel → questionnaire → preflight → modules."""
+from i18n import t
+from i18n import LANGUAGES, set_language, section
+import i18n
 import argparse
 import fcntl
 import os
@@ -32,14 +35,15 @@ OPTIONS = {'endpoint-domain': 'VPN_ENDPOINT_DOMAIN', 'bot-token': 'BOT_TOKEN', '
 
 
 def parser():
-    result = argparse.ArgumentParser(description='Global v4: ядро перед анкетой; отдельный чистый Debian 13 / Ubuntu 24+')
+    result = argparse.ArgumentParser(description=t('Global v4: kernel preparation before questions; dedicated clean Debian 13+ / Ubuntu 24+'))
+    result.add_argument('-lang', '--lang', choices=LANGUAGES, default=os.environ.get('VPNBOT_LANG', 'en'), help='Installer language (default: en)')
     result.add_argument('--onlyprotocol', action='append', choices=PROTOCOLS)
-    result.add_argument('--silent', action='store_true', default=None, help='без вопросов; ошибки не скрываются')
-    result.add_argument('--config', type=Path, help='INI-файл с ответами')
+    result.add_argument('--silent', action='store_true', default=None, help=t('non-interactive; errors are not hidden'))
+    result.add_argument('--config', type=Path, help=t('INI file containing answers'))
     result.add_argument('--check', '--dry-run', dest='check', action='store_true')
     result.add_argument('--state-file', type=Path, default=Path('/root/.vpnbot-global-v4.json'))
     result.add_argument('--resolve-stage', choices=['backup', 'bot', *PROTOCOLS],
-                        help='только после сверки прерванного этапа с реальным сервером')
+                        help=t('only after verifying the interrupted step on the actual server'))
     result.add_argument('--stage-result', choices=['done', 'retry'])
     for option in OPTIONS:
         result.add_argument('--' + option)
@@ -63,14 +67,14 @@ def input_settings(args):
 
 def resume_command(state_path):
     # Secrets and the INI path are unnecessary: all accepted answers are persisted.
-    return shlex.join(['bash', str(ROOT / 'install-global.sh'), '--state-file', str(state_path)])
+    return shlex.join(['bash', str(ROOT / 'install-global.sh'), '--state-file', str(state_path), '-lang', i18n.LANGUAGE])
 
 
 def verify_package():
     result = subprocess.run(['sha256sum', '--check', '--quiet', 'SHA256SUMS'],
                             cwd=ROOT / 'bots/vpn-manager_awg', capture_output=True, text=True)
     if result.returncode:
-        raise ValueError('Пакет установщика повреждён: проверка SHA256 не пройдена. Загрузите пакет заново')
+        raise ValueError(t('Installer package is damaged: SHA256 verification failed. Download the package again'))
 
 
 def reject_opposite(chosen):
@@ -81,18 +85,20 @@ def reject_opposite(chosen):
     elif 'vless' in chosen:
         paths, service = ['/etc/hysteria/config.yaml', '/etc/hysteria/settings.json'], 'hysteria2.service'
     if any(Path(path).exists() for path in paths):
-        raise ValueError('Конфликт: на сервере уже настроен взаимоисключающий протокол; автоматическое удаление запрещено')
+        raise ValueError(t('Conflict: an incompatible protocol is already configured; automatic removal is forbidden'))
     if service and subprocess.run(['systemctl', 'is-active', '--quiet', service],
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
-        raise ValueError('Конфликт: уже работает взаимоисключающая служба ' + service)
+        raise ValueError(t('Conflict: an incompatible service is already running: ') + service)
 
 
 def install(args, supplied, protocols):
+    print(t('Checking the operating system…'))
     require_platform()
+    print(t('The operating system is supported.'))
     if Path(os.environ.get('INSTALL_DIR', '/root/vpnbot')).exists():
         marker = Path('/etc/vpnbot-global/edition')
         if not args.state_file.exists() or not marker.is_file() or marker.read_text().strip() != 'global-v4':
-            raise ValueError('Обнаружен существующий бот. Для v4 нужен чистый сервер; миграция Personal/v2/v3 не выполняется')
+            raise ValueError(t('An existing bot was found. v4 requires a clean server; Personal/v2/v3 migration is not supported'))
     with open('/run/lock/vpnbot-global-v4.lock', 'w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         state = InstallState(args.state_file)
@@ -101,20 +107,20 @@ def install(args, supplied, protocols):
         existing = ['/etc/amnezia/amneziawg/awgctl.env','/etc/amnezia/amneziawg/awg3ctl.env',
                     '/usr/local/etc/xray/config.json','/etc/hysteria/settings.json']
         if not state.started_vpn() and any(Path(path).exists() for path in existing):
-            raise ValueError('Найдены ранее настроенные VPN. Установка v4 поверх чужой конфигурации запрещена')
+            raise ValueError(t('Existing VPN configurations found. Installing v4 over another configuration is forbidden'))
         if args.resolve_stage:
             if not args.stage_result:
-                raise ValueError('Для --resolve-stage требуется --stage-result done или retry')
+                raise ValueError(t('--resolve-stage requires --stage-result done or retry'))
             state.resolve_stage(args.resolve_stage, args.stage_result)
-            print('Сохранён проверенный итог этапа. Для продолжения: ' + resume_command(state.path))
+            print(t('Verified step result saved. To resume: ') + resume_command(state.path))
             return
         if args.stage_result:
-            raise ValueError('--stage-result используется только вместе с --resolve-stage')
+            raise ValueError(t('--stage-result requires --resolve-stage'))
         explicit_keys = {key for option, key in OPTIONS.items() if getattr(args, option.replace('-', '_')) is not None}
         state.merge(supplied, protocols, args.silent, force_keys=explicit_keys)
         if state.data.get('running') == 'hysteria2' and hysteria_untouched():
             state.resolve_stage('hysteria2', 'retry')
-            print('Подготовка Hysteria была прервана до установки: конфигурации, CLI, бинарника и службы нет. Повтор разрешён.')
+            print(t('Hysteria preparation was interrupted before installation: no configuration, CLI, binary or service exists. Retry is allowed.'))
         silent = bool(state.data.get('silent'))
         chosen = state.data.get('protocols')
         if silent:
@@ -122,8 +128,8 @@ def install(args, supplied, protocols):
         if chosen:
             reject_opposite(chosen)
         if state.data.get('running') not in {None, 'dependencies', 'packages', 'verification'}:
-            raise ValueError('Прерван этап ' + state.data['running'] + '. Требуется сверка сервера; '
-                             'после неё используйте --resolve-stage и --stage-result')
+            raise ValueError(t('Interrupted step: ') + state.data['running'] + t('. Verify the server state, then use --resolve-stage and --stage-result'))
+        section(t('Kernel preparation'))
         # No questionnaire before the kernel stage, including on interrupted runs.
         if not chosen or any(name.startswith('amnezia') for name in chosen):
             kernel_preflight(resume_command(state.path), state)
@@ -139,54 +145,60 @@ def install(args, supplied, protocols):
         chosen = questionnaire.select_protocols()
         reject_opposite(chosen)
         questionnaire.collect(chosen)
-        with activity('Идёт определение публичного IPv4'):
+        with activity(t('Detecting public IPv4')):
             initial = resolve_auto(state, report=lambda message: None, include_speed=False)
         if 'hysteria2' in chosen and 'hysteria2' not in state.data['done']:
             prepare_site(questionnaire, initial['VPN_PUBLIC_HOST'])
         plan = build_plan(dict(state.data['answers'], **state.data['resolved']), chosen)
         remaining = [row for row in plan if row[2].split(':', 1)[0] not in state.data['done']]
-        with activity('Идёт проверка портов и сетевых интерфейсов'):
+        with activity(t('Checking ports and network interfaces')):
             validate(remaining, occupied_ports())
             assigned = assigned_ipv4()
         explicit_ip = state.data['answers']['VPN_PUBLIC_HOST']
         if explicit_ip != 'auto' and explicit_ip not in assigned:
-            raise ValueError('Выбранный публичный IPv4 не назначен интерфейсу сервера')
+            raise ValueError(t('The selected public IPv4 is not assigned to a server interface'))
         reports = []
-        with activity('Идёт проверка скорости канала'):
+        with activity(t('Checking connection speed')):
             effective = resolve_auto(state, report=reports.append)
         for message in reports:
             print(message)
         validate_common(effective, chosen, require=True)
         if effective['VPN_PUBLIC_HOST'] not in assigned:
-            raise ValueError('Выбранный публичный IPv4 больше не назначен интерфейсу сервера')
+            raise ValueError(t('The selected public IPv4 is no longer assigned to a server interface'))
         env = dict(base_env, **effective, ASSUME_YES='1', V3_SELECTED=','.join(chosen),
                    AWG_RESUME_COMMAND=resume_command(state.path))
+        section(t('Installing selected components'))
         runner = StageRunner(state, env)
         runner.run('backup', ['bash', ROOT / 'installer/bridge.sh', 'backup'])
         for name in chosen:
             runner.run(name, ['bash', ROOT / 'installer/modules' / (name + '.sh')], protocol=True)
         runner.run('bot', ['bash', ROOT / 'installer/bridge.sh', 'bot'])
+        section(t('Installation verification'))
         runner.run('verification', ['python3', ROOT / 'installer/verify.py'])
-        print('Global v4 установлен. Откройте бота и отправьте /start. '
-              'Ссылки, QR и YAML выдаются через бота.')
+        section(t('Installation complete'))
+        print(t('Global v4 is installed. Open your bot and send /start. Links, QR codes and YAML are provided by the bot. Test the connection on your device.'))
 
 
 def main(argv=None):
     global CURRENT_RESUME
     args = parser().parse_args(argv)
+    set_language(os.environ.get('VPNBOT_EFFECTIVE_LANG', args.lang))
     CURRENT_RESUME = None if args.check else resume_command(args.state_file)
+    section('Resuming VPN Global v4 installation' if args.state_file.exists() and not args.check else 'VPN Global v4 installation')
     supplied, protocols = input_settings(args)
+    print(t('Checking the installer package…'))
     verify_package()
+    print(t('Package integrity verified.'))
     if args.check:
         if args.silent:
             validate_silent(supplied, protocols)
-        print('DRY RUN: Global v4, локальная копия Глобал: пакет целостен. Изменений системы нет.')
+        print(t('DRY RUN: Global v4 local package integrity verified. No system changes.'))
         if protocols:
-            print('Выбор: ' + ', '.join(protocols))
+            print(t('Selected: ') + ', '.join(protocols))
             for transport, port, owner in build_plan(supplied, protocols):
                 print(f'  {owner}: {transport}/{port}')
-        print('Порядок: ядро → reboot при необходимости → анкета → проверка портов → auto → установка.')
-        print('Занятые порты проверяются на целевом сервере при установке.')
+        print(t('Order: kernel → reboot if needed → questions → port checks → auto detection → installation.'))
+        print(t('Occupied ports are checked on the target server during installation.'))
         return
     install(args, supplied, protocols)
 
@@ -195,13 +207,13 @@ if __name__ == '__main__':
     try:
         main()
     except KeyboardInterrupt:
-        print('Установка остановлена. Принятые ответы сохранены.', file=sys.stderr)
-        if CURRENT_RESUME: print('Продолжение: ' + CURRENT_RESUME, file=sys.stderr)
+        print(t('Installation stopped. Accepted answers have been saved.'), file=sys.stderr)
+        if CURRENT_RESUME: print(t('Resume: ') + CURRENT_RESUME, file=sys.stderr)
         sys.exit(130)
     except EOFError:
-        print('ОШИБКА: ввод недоступен. Используйте --silent --config или интерактивный терминал.', file=sys.stderr)
+        print(t('ERROR: input is unavailable. Use --silent --config or an interactive terminal.'), file=sys.stderr)
         sys.exit(1)
     except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as exc:
-        print('ОШИБКА: ' + str(exc), file=sys.stderr)
-        if CURRENT_RESUME: print('Продолжение: ' + CURRENT_RESUME, file=sys.stderr)
+        print(t('ERROR: ') + str(exc), file=sys.stderr)
+        if CURRENT_RESUME: print(t('Resume: ') + CURRENT_RESUME, file=sys.stderr)
         sys.exit(1)

@@ -232,7 +232,7 @@ class HandlerLogicTests(unittest.TestCase):
             def owns(self, uid, sid, ref): return (str(uid), sid, ref) == ('2', 'amneziawg3', 'alice')
         handlers = Handlers(self.settings, self.telegram, self.actions, self.state, Access())
         handlers.handle_callback(callback('sitesdownload', user_id=2))
-        self.assertEqual(('send_sites_list', (10,), {}), self.actions.calls[-1])
+        self.assertFalse(any(c[0] == 'send_sites_list' for c in self.actions.calls))
         handlers.handle_callback(callback('testsplit:amneziawg3:alice', user_id=2))
         self.assertEqual(('send_test_split_qr', (10, 'amneziawg3', 'alice'), {}), self.actions.calls[-1])
         handlers.handle_callback(callback('testsplit:amneziawg3:bob', user_id=2))
@@ -256,9 +256,9 @@ class HandlerLogicTests(unittest.TestCase):
         self.assertEqual('application/json',call.kwargs['mime'])
         actions.telegram.send_document.assert_called_once()
 
-    def test_shared_profile_has_download_and_split_qr(self):
+    def test_shared_profile_has_split_qr_without_sites_download(self):
         buttons=[b for row in keyboards.user_client_actions('amneziawg3','amneziawg','alice')['inline_keyboard'] for b in row]
-        self.assertTrue(any(b['callback_data']=='sitesdownload' for b in buttons))
+        self.assertFalse(any(b['callback_data']=='sitesdownload' for b in buttons))
         self.assertTrue(any(b['callback_data']=='testsplit:amneziawg3:alice' for b in buttons))
 
     def test_malformed_callback_is_rejected(self):

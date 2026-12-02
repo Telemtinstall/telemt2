@@ -22,6 +22,8 @@ def files():
         if p.name in BANNED_NAMES:raise ValueError('Private file in Global v4: '+str(rel))
         if len(rel.parts)==1 and p.name not in ROOT_NAMES:continue
         if len(rel.parts)>1 and rel.parts[0] not in {'bots','vpn','installer','tools'}:continue
+        # Translation catalogs are fetched individually; never ship all languages.
+        if rel.parts[:2] == ('installer','locales') and p.suffix in {'.tsv', '.sqlite3'}:continue
         if p.suffix in {'.pyc','.sqlite3','.sqlite','.db','.log','.key','.pem'} or p.name=='.env':continue
         if p.suffix=='.ini' and p.name!='silent.example.ini':continue
         if '.local.' in p.name or p.name.endswith('.local'):continue
@@ -38,7 +40,7 @@ def build():
     manifest.write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+os.path.relpath(p,BOT)+'\n' for p in selected if p!=manifest))
     if manifest not in selected:selected.append(manifest)
     output=ROOT.parent/'global-releases';output.mkdir(exist_ok=True)
-    version=(BOT/'INSTALLER_VERSION').read_text().strip();archive=output/('vpnbot-'+version+'.tar.gz')
+    version=(BOT/'INSTALLER_VERSION').read_text().strip();archive=output/('vpnbot-'+version+'-core.tar.gz')
     with tarfile.open(archive,'w:gz') as tar:
         for p in sorted(selected):tar.add(p,arcname=ROOT.name+'/'+p.relative_to(ROOT).as_posix(),recursive=False)
     archive.with_suffix(archive.suffix+'.sha256').write_text(hashlib.sha256(archive.read_bytes()).hexdigest()+'  '+archive.name+'\n')

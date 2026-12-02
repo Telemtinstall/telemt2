@@ -28,7 +28,7 @@ class V4ProtocolTests(unittest.TestCase):
    p.write_text('[protocols]\namnezia20=yes\namnezia31=yes\nvless_or_hysteria2=0\n')
    with self.assertRaises(ValueError):load_ini(p)
  def test_interactive_vless_only_and_awg_only(self):
-  for replies,want in [(['n','n','1'],['vless']),(['n','y','0'],['amnezia31']),(['y','2'],['amnezia31','hysteria2'])]:
+  for replies,want in [(['n','1'],['vless']),(['y','0'],['amnezia31']),(['y','2'],['amnezia31','hysteria2'])]:
    with tempfile.TemporaryDirectory() as tmp,patch('builtins.input',side_effect=replies) as ask,contextlib.redirect_stdout(io.StringIO()):
     state=InstallState(Path(tmp)/'state');self.assertEqual(Questionnaire(state).select_protocols(),want)
     self.assertFalse(any('2.0' in call.args[0] for call in ask.call_args_list))

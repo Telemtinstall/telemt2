@@ -132,12 +132,12 @@ class FlowTests(unittest.TestCase):
 
     def test_interrupted_questionnaire_does_not_repeat_accepted_choices(self):
         state = InstallState(self.path)
-        with patch('builtins.input', side_effect=['n', KeyboardInterrupt()]):
+        with patch('builtins.input', side_effect=['y', KeyboardInterrupt()]):
             with self.assertRaises(KeyboardInterrupt): Questionnaire(state).select_protocols()
         reloaded = InstallState(self.path)
-        with patch('builtins.input', side_effect=['y', '2']) as ask:
+        with patch('builtins.input', side_effect=['2']) as ask:
             self.assertEqual(Questionnaire(reloaded).select_protocols(), ['amnezia31', 'hysteria2'])
-        self.assertEqual(ask.call_count, 2)
+        self.assertEqual(ask.call_count, 1)
 
     def test_protocol_crash_requires_explicit_resolution(self):
         state = InstallState(self.path); state.data['running'] = 'hysteria2'; state.save()
@@ -317,10 +317,10 @@ class QuestionnaireUXTests(unittest.TestCase):
             chosen=Questionnaire(self.state).select_protocols()
         self.assertEqual(chosen,['amnezia31','hysteria2'])
         self.assertTrue(prompt.call_args_list[0].args[0].endswith('? y/n: '))
-        self.assertEqual(prompt.call_args.args[0],'Выберите 1/2: ')
+        self.assertEqual(prompt.call_args.args[0],'Выберите 0/1/2: ')
         self.assertIn('1 — VLESS\n2 — Hysteria 2\n',output.getvalue())
     def test_awg_only_skips_both_alternatives_and_resumes(self):
-        with patch('builtins.input',side_effect=['n','y','0']) as prompt, contextlib.redirect_stdout(io.StringIO()) as output:
+        with patch('builtins.input',side_effect=['y','0']) as prompt, contextlib.redirect_stdout(io.StringIO()) as output:
             self.assertEqual(Questionnaire(self.state).select_protocols(),['amnezia31'])
         self.assertEqual(prompt.call_args.args[0],'Выберите 0/1/2: ')
         self.assertIn('0 — Ничего не устанавливать',output.getvalue())
@@ -331,7 +331,7 @@ class QuestionnaireUXTests(unittest.TestCase):
         prompt.assert_not_called()
 
     def test_zero_does_not_allow_installing_no_vpn_at_all(self):
-        with patch('builtins.input',side_effect=['n','n','0']), contextlib.redirect_stdout(io.StringIO()):
+        with patch('builtins.input',side_effect=['n','0']), contextlib.redirect_stdout(io.StringIO()):
             with self.assertRaisesRegex(ValueError,'хотя бы один VPN'):
                 Questionnaire(self.state).select_protocols()
         self.assertFalse(self.state.data.get('protocols'))
@@ -340,7 +340,7 @@ class QuestionnaireUXTests(unittest.TestCase):
         self.state.data['selection']={'all':'да'};self.state.save()
         with patch('builtins.input',return_value='1') as prompt, contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(Questionnaire(self.state).select_protocols(),['amnezia31','vless'])
-        prompt.assert_called_once_with('Выберите 1/2: ')
+        prompt.assert_called_once_with('Выберите 0/1/2: ')
         self.assertEqual(self.state.data['selection']['all'],'y')
     def test_hysteria_modes_are_explained_before_input(self):
         self.state.data['answers']={'VPN_ENDPOINT_DOMAIN':'-','VPN_PUBLIC_HOST':'8.8.8.8','VPN_INITIAL_CLIENT':'vpnuser1',

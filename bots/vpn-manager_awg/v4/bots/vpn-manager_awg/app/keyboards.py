@@ -90,7 +90,7 @@ def admin_menu() -> dict:
 
 
 def monitor_menu() -> dict:
-    return browsing([[SERVER_STATUS, TRAFFIC], [JOBS, SITES_LIST]])
+    return browsing([[SERVER_STATUS, TRAFFIC], [JOBS]])
 
 
 def traffic_admin_menu() -> dict:
@@ -299,7 +299,6 @@ def user_profiles(grants: list[dict], servers) -> dict:
         rows.append(
             [{"text": f"{title} · {name}", "callback_data": f"my:{grant['server_id']}:{name}"}]
         )
-    rows.append([{"text": SITES_LIST, "callback_data": "sitesdownload"}])
     return {"inline_keyboard": rows}
 
 
@@ -329,7 +328,6 @@ def user_client_actions(server_id: str, protocol: str, ref: str) -> dict:
     if protocol == "amneziawg" and server_id == "amneziawg3":
         rows.insert(3, [{"text": "QR AmneziaVPN · Split Tunneling", "callback_data": f"testsplit:{server_id}:{ref}"}])
         rows.insert(4, [{"text": "VPN-ключ · Split Tunneling", "callback_data": f"splitkey:{server_id}:{ref}"}])
-    rows.append([{"text": SITES_LIST, "callback_data": "sitesdownload"}])
     rows.append([{"text": "Мой трафик", "callback_data": f"mytraffic:{server_id}:{ref}"}])
     rows.append([{"text": "Мои VPN", "callback_data": "mymenu"}])
     return {"inline_keyboard": rows}

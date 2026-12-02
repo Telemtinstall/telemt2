@@ -1,4 +1,5 @@
 """Private, atomic installer checkpoints; each answer survives a reboot."""
+from i18n import t
 import json
 import hashlib
 import os
@@ -37,14 +38,14 @@ class InstallState:
             info = self.path.lstat()
             if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
                     or stat.S_IMODE(info.st_mode) != 0o600):
-                raise ValueError('Файл ответов должен принадлежать текущему пользователю и иметь права 0600')
+                raise ValueError(t('The answer file must be owned by the current user with permissions 0600'))
             try:
                 self.data.update(json.loads(self.path.read_text(encoding='utf-8')))
             except (ValueError, TypeError):
-                raise ValueError('Файл продолжения повреждён; установка не запущена') from None
+                raise ValueError(t('Resume file is corrupted; installation has not started')) from None
         if (not isinstance(self.data['answers'], dict) or not isinstance(self.data['done'], list)
                 or not isinstance(self.data['selection'], dict) or not isinstance(self.data['resolved'], dict)):
-            raise ValueError('Некорректный формат файла продолжения')
+            raise ValueError(t('Invalid resume file format'))
 
     def save(self):
         atomic_json(self.path, self.data)
@@ -64,8 +65,7 @@ class InstallState:
         changed = {key for key, value in answers.items() if current.get(key) != value}
         different_protocols = protocols is not None and set(protocols) != set(self.data.get('protocols', []))
         if self.started_vpn() and (changed or different_protocols):
-            raise ValueError('После начала установки VPN нельзя менять сохранённый план; '
-                             'используйте прежние ответы до завершения или сверки сервера')
+            raise ValueError(t('The saved plan cannot be changed after VPN installation starts; use previous answers until completion or server verification'))
         for key in changed:
             self.data['resolved'].pop(key, None)
         if changed.intersection({'HY_DOMAIN', 'HY_OBFS', 'HY_MASQUERADE', 'HY_MASQUERADE_MODE'}):
@@ -82,9 +82,9 @@ class InstallState:
 
     def resolve_stage(self, name, result):
         if self.data.get('running') != name:
-            raise ValueError('Этот этап не отмечен как прерванный: ' + name)
+            raise ValueError(t('This step is not marked as interrupted: ') + name)
         if result not in {'done', 'retry'}:
-            raise ValueError('stage-result: done или retry')
+            raise ValueError(t('stage-result: done or retry'))
         if result == 'done' and name not in self.data['done']:
             self.data['done'].append(name)
         self.data.pop('running', None)

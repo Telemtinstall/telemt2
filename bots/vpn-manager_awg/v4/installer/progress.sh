@@ -1,6 +1,6 @@
 # Three-line bootstrap progress. Never use for protocol/profile commands.
 v3_progress_run() {
-  local label="$1"; shift
+  local label; label="$(v4_text "$1")"; shift
   local detail_log child rc frame=0 v3_frame group=0 old_int old_term columns width
   old_int="$(trap -p INT)"; old_term="$(trap -p TERM)"
   umask 077
@@ -17,7 +17,7 @@ v3_progress_run() {
     columns="$(tput cols 2>/dev/null || echo 80)"
     [[ "$columns" =~ ^[0-9]+$ ]] || columns=80
     width=$((columns > 10 ? columns - 1 : 9))
-    printf '%.*s\n%.*s  |\n%.*s\n' "$width" 'Global v4 · подготовка' "$((width - 3))" "$label" "$width" 'Пожалуйста, дождитесь завершения' >&2
+    printf '%.*s\n%.*s  |\n%.*s\n' "$width" "$(v4_text 'Global v4 · preparation')" "$((width - 3))" "$label" "$width" "$(v4_text 'Please wait until completion')" >&2
     while kill -0 "$child" 2>/dev/null; do
       case $((frame % 4)) in 0) v3_frame='|' ;; 1) v3_frame='/' ;; 2) v3_frame='-' ;; 3) v3_frame='\' ;; esac
       printf '\033[2A\r\033[2K%.*s  %s\033[2B\r' "$((width - 3))" "$label" "$v3_frame" >&2
@@ -31,8 +31,8 @@ v3_progress_run() {
   trap - INT TERM; eval "$old_int"; eval "$old_term"
   if ((rc)); then
     tail -n 1 "$detail_log" >&2
-    printf 'Ошибка этапа: %s (код %s)\n' "$label" "$rc" >&2
-    printf 'Журнал: %s\n' "$detail_log" >&2
+    printf 'Step failed: %s (код %s)\n' "$label" "$rc" >&2
+    printf 'Log: %s\n' "$detail_log" >&2
   else
     rm -f -- "$detail_log"
   fi

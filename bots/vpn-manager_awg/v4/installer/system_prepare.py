@@ -1,4 +1,6 @@
 """No questionnaire until kernel preparation is finished."""
+from i18n import t
+from i18n import section
 import os
 from pathlib import Path
 import platform
@@ -14,18 +16,18 @@ PACKAGES = ('python3', 'python3-pil', 'fonts-dejavu-core', 'curl', 'openssl', 'q
 
 
 def run(args, **kwargs):
-    return run_process(args, title=('Идёт обновление списка пакетов' if args[:2] == ['apt-get', 'update'] else 'Идёт установка ядра и зависимостей'), **kwargs)
+    return run_process(args, title=(t('Updating package lists') if args[:2] == ['apt-get', 'update'] else t('Installing the kernel and dependencies')), **kwargs)
 
 
 def require_platform():
     import sys
     if sys.platform != 'linux' or os.geteuid() != 0:
-        raise ValueError('Установка выполняется root на Linux; локально используйте --check')
+        raise ValueError(t('Installation requires root on Linux; use --check locally'))
     info = platform.freedesktop_os_release()
     version = int(info.get('VERSION_ID', '0').split('.')[0])
     if not ((info.get('ID') == 'debian' and version >= 13)
             or (info.get('ID') == 'ubuntu' and version >= 24)):
-        raise ValueError('Нужен Debian 13 или Ubuntu 24+')
+        raise ValueError(t('Debian 13+ or Ubuntu 24+ is required'))
 
 
 def kernel_ready(release, headers):
@@ -33,11 +35,21 @@ def kernel_ready(release, headers):
     return bool(numbers and tuple(map(int, numbers.groups())) >= (6, 7) and headers)
 
 
-def kernel_preflight(resume='повторите ту же команду установки', state=None):
+def reboot_notice(resume):
+    section(t('Server restart required'))
+    print(t('The new kernel is ready. To restart, run:'))
+    print('\nreboot\n')
+    print(t('After restarting, connect via SSH and run:'))
+    print('\n' + resume + '\n')
+    print(t('Progress saved. Installation will resume after restarting.'))
+
+
+def kernel_preflight(resume=t('run the same installation command again'), state=None):
     env = dict(os.environ, DEBIAN_FRONTEND='noninteractive', NEEDRESTART_MODE='l')
     release = platform.release()
     headers = Path('/lib/modules') / release / 'build/Makefile'
     if kernel_ready(release, headers.exists()):
+        print(t('Kernel and headers are ready. Continuing installation.'))
         ensure_build_memory(run)
         ensure_headers_meta(run, env)
         if state and state.data.pop('kernel_pending', None): state.save()
@@ -46,29 +58,27 @@ def kernel_preflight(resume='повторите ту же команду уст�
     pending = state.data.get('kernel_pending') if state else None
     if pending:
         if pending['boot_id'] == boot_id:
-            print('Ядро уже подготовлено. Выполните reboot.\nПродолжение: ' + resume)
+            reboot_notice(resume)
             raise SystemExit(75)
-        raise ValueError('После перезагрузки ядро ' + release + ' не готово для AWG. '
-                         'Проверьте выбранное ядро в загрузчике и headers. '
-                         'Подготовлены: ' + ', '.join(pending['candidates']))
+        raise ValueError(t('After restarting, kernel ') + release + t(' is not ready for AWG. Check the selected boot kernel and headers. Prepared: ') + ', '.join(pending['candidates']))
     ensure_build_memory(run)
     ensure_headers_meta(run, env)
     if not re.match(r'\d+\.\d+', release):
-        raise ValueError('Не удалось определить версию ядра')
+        raise ValueError(t('Could not determine the kernel version'))
     env = dict(os.environ, DEBIAN_FRONTEND='noninteractive', NEEDRESTART_MODE='l')
     run(['apt-get', 'update'], env=env)
     osinfo = platform.freedesktop_os_release()
     if osinfo.get('ID') == 'debian':
         arch = {'x86_64': 'amd64', 'aarch64': 'arm64'}.get(platform.machine())
         if not arch:
-            raise ValueError('Поддерживаются amd64 и arm64')
+            raise ValueError(t('amd64 and arm64 are supported'))
         packages = ['linux-image-' + arch, 'linux-headers-' + arch]
     elif osinfo.get('ID') == 'ubuntu':
         packages = ['linux-generic', 'linux-headers-generic']
     else:
-        raise ValueError('Поддерживаются Debian 13 и Ubuntu 24+')
+        raise ValueError(t('Debian 13+ and Ubuntu 24+ are supported'))
     if kernel_ready(release, True):
-        result = run_process(['apt-get', 'install', '-y', 'linux-headers-' + release], env=env, check=False, title='Идёт установка headers текущего ядра')
+        result = run_process(['apt-get', 'install', '-y', 'linux-headers-' + release], env=env, check=False, title=t('Installing current kernel headers'))
         if result.returncode == 0 and headers.exists():
             return
     run(['apt-get', 'install', '-y', *packages], env=env)
@@ -78,12 +88,11 @@ def kernel_preflight(resume='повторите ту же команду уст�
     if kernel_ready(release, headers.exists()):
         return
     if not candidates:
-        raise ValueError('Подходящее загрузочное ядро с headers не найдено после установки')
+        raise ValueError(t('No suitable bootable kernel with headers found after installation'))
     if state:
         state.data['kernel_pending'] = {'boot_id': boot_id, 'candidates': candidates}
         state.save()
-    print('Требуется перезагрузка. Выполните reboot.\nПродолжение: ' + resume +
-          '\nПараметры сохранены; вопросы о боте и VPN ещё не задавались.')
+    reboot_notice(resume)
     raise SystemExit(75)
 
 
@@ -93,6 +102,6 @@ def install_speedtest(env):
     try:
         # Speedtest is optional: its package availability must not block VPN installation.
         run_process(['apt-get', 'install', '-y', 'speedtest-cli'], env=env,
-                    title='Идёт установка Speedtest', timeout=120)
+                    title=t('Installing Speedtest'), timeout=120)
     except (RuntimeError, subprocess.SubprocessError, OSError):
-        print('Пакет Speedtest недоступен. При автоматическом замере будет использовано 100 Мбит/с.')
+        print(t('Speedtest package is unavailable. Automatic speed detection will use 100 Mbps.'))

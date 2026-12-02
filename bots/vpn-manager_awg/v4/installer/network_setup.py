@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 """Finish the selected protocols with the same routing and kernel policy as USA."""
+from i18n import t
 from pathlib import Path
 import hashlib
 import importlib.util
@@ -35,7 +36,7 @@ def configure_awg31_flags():
     if not path.exists(): return
     original=path.read_text()
     if 'HeaderProtectionKey' not in original:
-        raise ValueError('AWG 3.1 не содержит HeaderProtectionKey; не меняю неподтверждённый формат')
+        raise ValueError(t('AWG 3.1 has no HeaderProtectionKey; refusing to alter an unverified format'))
     interface, sep, peers=original.partition('[Peer]')
     path.write_text(set_flags(interface)+sep+peers)
     for client in Path('/root/amneziawg3-clients').glob('*.conf'):
@@ -61,7 +62,7 @@ def main():
             if not (Path('/lib/modules')/kernel/'build/Makefile').exists():
                 subprocess.run(['apt-get','install','-y','linux-headers-'+kernel],check=True)
             if not (Path('/lib/modules')/kernel/'build/Makefile').exists():
-                raise ValueError('Нет headers обязательного ядра '+kernel+'; не перезагружайте до исправления')
+                raise ValueError(t('Required kernel headers are missing: ')+kernel+t('; do not restart until this is fixed'))
             subprocess.run(['dkms','autoinstall','-k',kernel],check=True)
         for name,iface in awg:
             if name not in selected:continue
@@ -85,11 +86,11 @@ def main():
     registry=str(Path(os.environ.get('INSTALL_DIR','/root/vpnbot'))/'servers.json')
     command=['/usr/bin/python3','/usr/local/sbin/vpn_ip_switch.py','apply',os.environ['VPN_PUBLIC_HOST'],'--registry',registry]
     result=subprocess.run(command,check=True,capture_output=True,text=True,timeout=180)
-    if not json.loads(result.stdout).get('ok'):raise ValueError('Локальная сетевая политика не подтверждена')
+    if not json.loads(result.stdout).get('ok'):raise ValueError(t('Local network policy is not verified'))
     subprocess.run(['systemctl','daemon-reload'],check=True)
     subprocess.run(['systemctl','start','vpnbot-ip-policy.service'],check=True)
-    print('Вход VPN: все публичные IPv4. Выход VPN: '+os.environ['VPN_PUBLIC_HOST'])
-    if domain:print('Просьба вручную установить A-запись '+domain+' -> '+os.environ['VPN_PUBLIC_HOST'])
+    print(t('VPN ingress: all public IPv4 addresses. VPN egress: ')+os.environ['VPN_PUBLIC_HOST'])
+    if domain:print(t('Please set the A record manually: ')+domain+' -> '+os.environ['VPN_PUBLIC_HOST'])
 
 
 if __name__=='__main__':main()

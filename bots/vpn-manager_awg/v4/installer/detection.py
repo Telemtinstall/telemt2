@@ -1,4 +1,5 @@
 """Resolve explicit auto settings once; keep the result in installer checkpoints."""
+from i18n import t
 import ipaddress
 import json
 import math
@@ -6,9 +7,7 @@ import shutil
 import subprocess
 
 FALLBACK_MBIT = 100
-SPEEDTEST_WARNING = ('Speedtest недоступен или заблокирован.\n'
-                     'Установлена скорость по умолчанию: 100 Мбит/с.\n'
-                     'Установка продолжается.')
+SPEEDTEST_WARNING = (t('Speedtest is unavailable or blocked.\nDefault speed configured: 100 Mbps.\nInstallation continues.'))
 
 
 def assigned_ipv4():
@@ -28,7 +27,7 @@ def assigned_ipv4():
 def public_ipv4():
     addresses = assigned_ipv4()
     if not addresses:
-        raise ValueError('public_ip=auto: публичный IPv4 не найден на интерфейсах сервера')
+        raise ValueError(t('public_ip=auto: no public IPv4 found on server interfaces'))
     try:
         result = subprocess.run(['ip', '-j', '-4', 'route', 'get', '1.1.1.1'],
                                 check=True, capture_output=True, text=True, timeout=15)
@@ -40,8 +39,7 @@ def public_ipv4():
         pass
     if len(addresses) == 1:
         return next(iter(addresses))
-    raise ValueError('public_ip=auto: найдено несколько публичных IPv4, основной не определён. '
-                     'Укажите [server] public_ip явно')
+    raise ValueError(t('public_ip=auto: multiple public IPv4 addresses found, primary not determined. Set [server] public_ip explicitly'))
 
 
 def channel_speed(report=print):
@@ -57,8 +55,7 @@ def channel_speed(report=print):
         if any(not math.isfinite(value) or value <= 0 for value in (down, up)):
             raise ValueError('invalid speed measurement')
         mbit = max(1, math.ceil(max(down, up) / 1_000_000))
-        report(f'Speedtest: download={down / 1_000_000:.1f}, upload={up / 1_000_000:.1f} Мбит/с. '
-               f'Установлена скорость: {mbit} Мбит/с.')
+        report(t('Speedtest: download={down}, upload={up} Mbps. Configured speed: {mbit} Mbps.').format(down=f'{down / 1_000_000:.1f}', up=f'{up / 1_000_000:.1f}', mbit=mbit))
         return str(mbit), 'speedtest'
     except (subprocess.SubprocessError, OSError, ValueError, KeyError, TypeError):
         report(SPEEDTEST_WARNING)
@@ -71,7 +68,7 @@ def resolve_auto(state, report=print, include_speed=True):
     if answers.get('VPN_PUBLIC_HOST') == 'auto' and 'VPN_PUBLIC_HOST' not in resolved:
         resolved['VPN_PUBLIC_HOST'] = public_ipv4()
         state.save()
-        report('Автоматически выбран IPv4: ' + resolved['VPN_PUBLIC_HOST'])
+        report(t('Automatically selected IPv4: ') + resolved['VPN_PUBLIC_HOST'])
     if include_speed and answers.get('SERVER_CHANNEL_MBIT') == 'auto' and 'SERVER_CHANNEL_MBIT' not in resolved:
         value, source = channel_speed(report)
         resolved['SERVER_CHANNEL_MBIT'] = value

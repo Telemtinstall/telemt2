@@ -55,12 +55,7 @@ class Handlers:
         if not is_admin and not has_user_access:
             self.telegram.send_message(chat_id, "Доступ к боту не выдан.")
             return
-        if text == keyboards.SITES_LIST:
-            try:
-                self.actions.send_sites_list(chat_id)
-            except Exception:
-                self.telegram.send_message(chat_id, 'Не удалось загрузить список сайтов. Попробуйте позже.')
-            return
+
         if not is_admin:
             if not text:
                 return
@@ -755,7 +750,7 @@ class Handlers:
                 _,protocol,choice,revision=data.split(':')
                 self.actions.apply_obfuscation(chat_id,protocol,choice,revision)
             elif data == "sitesdownload":
-                self.actions.send_sites_list(chat_id)
+                return
             elif data == "menu":
                 self.show_main(chat_id, user_id)
             elif data.startswith(("domainedit:", "domainsync:", "domainip:", "domainapply:")):
@@ -910,7 +905,6 @@ class Handlers:
         data: str,
     ) -> None:
         if data == "sitesdownload":
-            self.actions.send_sites_list(chat_id)
             return
         if data == "mymenu":
             self.state.set_context(user_id, chat_id, "user_menu")
