@@ -95,7 +95,12 @@ with tarfile.open(stage/'source.tar.gz','r:gz') as archive:
         member.name=relative
         members.append(member)
     if not members:raise SystemExit('Каталог v4 отсутствует в архиве')
-    archive.extractall(stage/'package',members=members,filter='data')
+    # Debian 11 Python 3.9 may not have extraction filters. Only regular
+    # files/directories with checked relative paths reach this fresh directory.
+    if hasattr(tarfile, 'data_filter'):
+        archive.extractall(stage/'package',members=members,filter='data')
+    else:
+        archive.extractall(stage/'package',members=members)
 PY
   actual_manifest="$(sha256sum "$stage/package/bots/vpn-manager_awg/SHA256SUMS")"
   [[ "${actual_manifest%% *}" == "$MANIFEST_SHA256" ]] || { echo 'Не совпала закреплённая контрольная сумма манифеста v4.' >&2; exit 1; }
