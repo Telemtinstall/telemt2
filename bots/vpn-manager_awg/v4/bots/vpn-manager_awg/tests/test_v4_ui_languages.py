@@ -81,6 +81,22 @@ class InterfaceTests(unittest.TestCase):
                 if isinstance(node,ast.Call) and isinstance(node.func,ast.Name) and node.func.id in {'t','section'} and node.args and isinstance(node.args[0],ast.Constant):
                     self.assertIn(node.args[0].value,sources,str(path))
 
+    def test_component_ports_and_checks_follow_selection_in_all_languages(self):
+        for language in i18n.LANGUAGES:
+            i18n.set_language(language)
+            for selected in (['amnezia31'], ['vless'], ['amnezia31', 'hysteria2']):
+                with self.subTest(language=language, selected=selected):
+                    answers={'AWG31_PORT':'51001','VLESS_PORT':'51002','HY_PORT':'51003'}
+                    with contextlib.redirect_stdout(io.StringIO()) as output:
+                        install.show_components(selected, answers)
+                        install.show_verification(selected)
+                    text=output.getvalue()
+                    for protocol, port in [('amnezia31','51001'), ('vless','51002'), ('hysteria2','51003')]:
+                        self.assertEqual(port in text, protocol in selected)
+                    self.assertIn(i18n.t('Components to install:'),text)
+                    self.assertIn(i18n.t('Checks included:'),text)
+                    self.assertIn(i18n.t('Telegram VPN management bot'),text)
+
     def test_cjk_heading_fits_narrow_terminal(self):
         i18n.set_language('zh')
         with patch('i18n.shutil.get_terminal_size',return_value=os.terminal_size((32,24))), contextlib.redirect_stdout(io.StringIO()) as output:

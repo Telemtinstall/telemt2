@@ -168,15 +168,50 @@ def install(args, supplied, protocols):
         env = dict(base_env, **effective, ASSUME_YES='1', V3_SELECTED=','.join(chosen),
                    AWG_RESUME_COMMAND=resume_command(state.path))
         section(t('Installing selected components'))
+        show_components(chosen, effective)
         runner = StageRunner(state, env)
         runner.run('backup', ['bash', ROOT / 'installer/bridge.sh', 'backup'])
         for name in chosen:
             runner.run(name, ['bash', ROOT / 'installer/modules' / (name + '.sh')], protocol=True)
         runner.run('bot', ['bash', ROOT / 'installer/bridge.sh', 'bot'])
         section(t('Installation verification'))
+        show_verification(chosen)
+        verification_done = 'verification' in state.data['done']
         runner.run('verification', ['python3', ROOT / 'installer/verify.py'])
+        print(t('This step was verified earlier; it was not run again.' if verification_done else 'All listed checks passed.'))
         section(t('Installation complete'))
+        show_components(chosen, effective, installed=True)
         print(t('Global v4 is installed. Open your bot and send /start. Links, QR codes and YAML are provided by the bot. Test the connection on your device.'))
+
+
+
+def show_components(chosen, answers, installed=False):
+    print(t('Installed components:' if installed else 'Components to install:'))
+    for name, label, key, transport, default in [
+        ('amnezia31', 'AmneziaWG 3.1', 'AWG31_PORT', 'UDP', '1235'),
+        ('vless', 'VLESS', 'VLESS_PORT', 'TCP', '443'),
+        ('hysteria2', 'Hysteria 2', 'HY_PORT', 'UDP', '443'),
+    ]:
+        if name in chosen:
+            print('  • ' + t('{component} — {transport} port {port}').format(
+                component=label, transport=transport, port=answers.get(key, default)))
+    print('  • ' + t('Telegram VPN management bot'))
+    print('  • ' + t('Background task worker and statistics timers'))
+    for name, label in [('amnezia31', 'AmneziaWG 3.1'), ('vless', 'VLESS'), ('hysteria2', 'Hysteria 2')]:
+        if name not in chosen:
+            print(t('{component}: not selected').format(component=label))
+
+
+def show_verification(chosen):
+    print(t('Checks included:'))
+    print('  • ' + t('Bot protocol registry matches the selection'))
+    for name, label in [('amnezia31', 'AmneziaWG 3.1'), ('vless', 'VLESS'), ('hysteria2', 'Hysteria 2')]:
+        if name in chosen:
+            print('  • ' + t('{component}: controller and service state').format(component=label))
+    print('  • ' + t('Network rules, conntrack and Internet access from the selected IP'))
+    if 'amnezia31' in chosen:
+        print('  • ' + t('AmneziaWG kernel module and boot kernel headers'))
+    print('  • ' + t('Telegram bot, task worker and statistics timers'))
 
 
 def main(argv=None):

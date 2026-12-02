@@ -103,6 +103,31 @@ class FlowTests(unittest.TestCase):
         self.assertIn('bot', data['done']); self.assertNotIn('running', data)
         self.assertNotIn('vless', data['done']); self.assertNotIn('amnezia20', data['done'])
 
+    def test_checks_report_success_and_distinguish_saved_verification(self):
+        output = io.StringIO()
+        with self.fake_system([]), contextlib.redirect_stdout(output):
+            install.install(self.args, self.answers, ['amnezia31', 'hysteria2'])
+        self.assertIn(install.t('Checks included:'), output.getvalue())
+        self.assertIn(install.t('All listed checks passed.'), output.getvalue())
+        self.assertIn(install.t('Installed components:'), output.getvalue())
+        output = io.StringIO()
+        with self.fake_system([]), contextlib.redirect_stdout(output):
+            install.install(self.args, self.answers, ['amnezia31', 'hysteria2'])
+        self.assertIn(install.t('This step was verified earlier; it was not run again.'), output.getvalue())
+        self.assertNotIn(install.t('All listed checks passed.'), output.getvalue())
+
+    def test_failed_checks_do_not_print_success_or_completion(self):
+        output = io.StringIO()
+        def process(command, **kwargs):
+            if any(str(arg).endswith('/verify.py') for arg in command):
+                raise RuntimeError('fixture verification failure')
+        with self.fake_system([]), patch('execution.run_process', side_effect=process), contextlib.redirect_stdout(output):
+            with self.assertRaisesRegex(RuntimeError, 'fixture verification failure'):
+                install.install(self.args, self.answers, ['amnezia31', 'hysteria2'])
+        self.assertIn(install.t('Checks included:'), output.getvalue())
+        self.assertNotIn(install.t('All listed checks passed.'), output.getvalue())
+        self.assertNotIn(install.t('Installed components:'), output.getvalue())
+
     def test_reboot_happens_before_any_question_or_package_stage(self):
         events = []
         def reboot(*_): raise SystemExit(75)
